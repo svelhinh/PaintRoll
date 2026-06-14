@@ -34,6 +34,33 @@ public class GridManager : MonoBehaviour
         }
     }
 
+    public bool TryGetCell(Vector2Int gridPosition, out GridCell cell)
+    {
+        return cells.TryGetValue(gridPosition, out cell);
+    }
+
+    public Vector3 GetCellWorldPosition(Vector2Int gridPosition)
+    {
+        if (cells.TryGetValue(gridPosition, out GridCell cell))
+        {
+            return cell.transform.position;
+        }
+
+        Debug.LogError($"No cell found at position {gridPosition}");
+        return Vector3.zero;
+    }
+
+    public void PaintCell(Vector2Int gridPosition)
+    {
+        if (cells.TryGetValue(gridPosition, out GridCell cell))
+        {
+            cell.Paint();
+            return;
+        }
+
+        Debug.LogWarning($"Cannot paint cell at position {gridPosition}: cell not found.");
+    }
+
     private Vector3 CalculateGridOffset(int width, int height)
     {
         float offsetX = -((width - 1) * cellSize) * 0.5f;
