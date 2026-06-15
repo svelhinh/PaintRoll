@@ -1,13 +1,53 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GridManager gridManager;
+    [SerializeField] private KeyboardInputController keyboardInputController;
+    [SerializeField] private RollerMovementController rollerMovementController;
+
+    [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
 
     private LevelData currentLevel;
     private RollerController roller;
+
+    private void Awake()
+    {
+        if (gridManager == null)
+        {
+            gridManager = GetComponent<GridManager>();
+        }
+
+        if (keyboardInputController == null)
+        {
+            keyboardInputController = GetComponent<KeyboardInputController>();
+        }
+
+        if (rollerMovementController == null)
+        {
+            rollerMovementController = GetComponent<RollerMovementController>();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (keyboardInputController != null)
+        {
+            keyboardInputController.DirectionPressed += HandleDirectionPressed;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (keyboardInputController != null)
+        {
+            keyboardInputController.DirectionPressed -= HandleDirectionPressed;
+        }
+    }
 
     void Start()
     {
@@ -20,24 +60,30 @@ public class GameManager : MonoBehaviour
 
         gridManager.GenerateGrid(currentLevel);
 
-        SpawnRoller(currentLevel.startPosition);
+        SpawnRoller(currentLevel.StartPosition);
 
-        gridManager.PaintCell(currentLevel.startPosition);
+        gridManager.PaintCell(currentLevel.StartPosition);
 
-        Debug.Log($"Loaded level: {currentLevel.levelName}");
-        Debug.Log($"Roller start position: {roller.CurrentGridPosition}");
+        rollerMovementController.Initialize(roller, gridManager);
+
+        Debug.Log($"Level loaded: {currentLevel.Name}");
     }
 
     private void SpawnRoller(Vector2Int startPosition)
     {
-        Vector3 startWorldPosition = gridManager.GetCellWorldPosition(startPosition);
-
         if (roller != null)
         {
             Destroy(roller.gameObject);
         }
 
+        Vector3 startWorldPosition = gridManager.GetCellWorldPosition(startPosition);
+
         roller = Instantiate(rollerPrefab);
         roller.Initialize(startPosition, startWorldPosition);
+    }
+
+    private void HandleDirectionPressed(Vector2Int direction)
+    {
+        rollerMovementController.TryMove(direction);
     }
 }

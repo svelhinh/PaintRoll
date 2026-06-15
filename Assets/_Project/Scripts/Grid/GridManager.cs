@@ -10,20 +10,21 @@ public class GridManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float cellSize = 1f;
 
-    private readonly Dictionary<Vector2Int, GridCell> cells = new();
+    private readonly Dictionary<Vector2Int, GridCell> cells = new Dictionary<Vector2Int, GridCell>();
 
     public void GenerateGrid(LevelData levelData)
     {
         ClearGrid();
 
-        Vector3 gridOffset = CalculateGridOffset(levelData.width, levelData.height);
+        HashSet<Vector2Int> obstaclePositions = new HashSet<Vector2Int>(levelData.Obstacles);
+        Vector3 gridOffset = CalculateGridOffset(levelData.Width, levelData.Height);
 
-        for (int y = 0; y < levelData.height; y++)
+        for (int y = 0; y < levelData.Height; y++)
         {
-            for (int x = 0; x < levelData.width; x++)
+            for (int x = 0; x < levelData.Width; x++)
             {
                 Vector2Int gridPosition = new Vector2Int(x, y);
-                bool isObstacle = levelData.obstacles.Contains(gridPosition);
+                bool isObstacle = obstaclePositions.Contains(gridPosition);
 
                 GridCell cell = Instantiate(cellPrefab, gridRoot);
                 cell.name = isObstacle ? $"Cell_{x}_{y}_Obstacle" : $"Cell_{x}_{y}";
@@ -37,6 +38,16 @@ public class GridManager : MonoBehaviour
     public bool TryGetCell(Vector2Int gridPosition, out GridCell cell)
     {
         return cells.TryGetValue(gridPosition, out cell);
+    }
+
+    public bool HasCell(Vector2Int gridPosition)
+    {
+        return cells.ContainsKey(gridPosition);
+    }
+
+    public bool IsWalkable(Vector2Int gridPosition)
+    {
+        return cells.TryGetValue(gridPosition, out GridCell cell) && !cell.IsObstacle;
     }
 
     public Vector3 GetCellWorldPosition(Vector2Int gridPosition)
@@ -72,6 +83,11 @@ public class GridManager : MonoBehaviour
     private void ClearGrid()
     {
         cells.Clear();
+
+        if (gridRoot == null)
+        {
+            return;
+        }
 
         for (int i = gridRoot.childCount - 1; i >= 0; i--)
         {

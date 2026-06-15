@@ -298,6 +298,8 @@ GameObject:
   - component: {fileID: 1473422628}
   - component: {fileID: 1473422629}
   - component: {fileID: 1473422630}
+  - component: {fileID: 1473422632}
+  - component: {fileID: 1473422631}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -333,6 +335,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   gridManager: {fileID: 1473422630}
+  keyboardInputController: {fileID: 1473422632}
+  rollerMovementController: {fileID: 1473422631}
   rollerPrefab: {fileID: 1343647235712871458, guid: 6b24cf21d8aa5c34090f5c815946a4eb, type: 3}
 --- !u!114 &1473422630
 MonoBehaviour:
@@ -349,6 +353,31 @@ MonoBehaviour:
   gridRoot: {fileID: 1390716726}
   cellPrefab: {fileID: 4542609385395233650, guid: 22b832eb37754e9419e9db933dcb2ed6, type: 3}
   cellSize: 1
+--- !u!114 &1473422631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473422627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637375b8822faef49907e7cc8c0da704, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollerMovementController
+  logMoves: 1
+--- !u!114 &1473422632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473422627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84a9d9ccd5aa305478d1c41a0a891c68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeyboardInputController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

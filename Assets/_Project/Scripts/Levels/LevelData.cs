@@ -5,12 +5,14 @@ using UnityEngine;
 [Serializable]
 public class LevelData
 {
-    public int id;
-    public string levelName;
-    public int width;
-    public int height;
-    public Vector2Int startPosition;
-    public List<Vector2Int> obstacles;
+    private readonly List<Vector2Int> obstacles;
+
+    public int Id { get; }
+    public string Name { get; }
+    public int Width { get; }
+    public int Height { get; }
+    public Vector2Int StartPosition { get; }
+    public IReadOnlyList<Vector2Int> Obstacles => obstacles;
 
     public LevelData(
         int id,
@@ -21,11 +23,11 @@ public class LevelData
         List<Vector2Int> obstacles
     )
     {
-        this.id = id;
-        this.levelName = levelName;
-        this.width = width;
-        this.height = height;
-        this.startPosition = startPosition;
-        this.obstacles = obstacles;
+        this.Id = id;
+        this.Name = levelName;
+        this.Width = width;
+        this.Height = height;
+        this.StartPosition = startPosition;
+        this.obstacles = obstacles ?? new List<Vector2Int>();
     }
 }

@@ -51,14 +51,15 @@ public class GridCell : MonoBehaviour
         if (IsObstacle)
         {
             spriteRenderer.color = obstacleColor;
+            return;
         }
-        else if (IsPainted)
+
+        if (IsPainted)
         {
             spriteRenderer.color = paintedColor;
+            return;
         }
-        else
-        {
-            spriteRenderer.color = emptyColor;
-        }
+
+        spriteRenderer.color = emptyColor;
     }
 }

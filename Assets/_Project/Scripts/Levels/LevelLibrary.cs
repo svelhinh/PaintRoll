@@ -13,7 +13,7 @@ public static class LevelLibrary
             startPosition: new Vector2Int(0, 0),
             obstacles: new List<Vector2Int>
             {
-                new Vector2Int(2, 1)
+                new Vector2Int(2, 0)
             }
         );
     }
