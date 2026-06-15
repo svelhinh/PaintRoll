@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GridManager gridManager;
     [SerializeField] private KeyboardInputController keyboardInputController;
     [SerializeField] private RollerMovementController rollerMovementController;
+    [SerializeField] private SwipeInputController swipeInputController;
 
     [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
@@ -31,6 +32,11 @@ public class GameManager : MonoBehaviour
         {
             rollerMovementController = GetComponent<RollerMovementController>();
         }
+
+        if (swipeInputController == null)
+        {
+            swipeInputController = GetComponent<SwipeInputController>();
+        }
     }
 
     private void OnEnable()
@@ -39,6 +45,11 @@ public class GameManager : MonoBehaviour
         {
             keyboardInputController.DirectionPressed += HandleDirectionPressed;
         }
+
+        if (swipeInputController != null)
+        {
+            swipeInputController.DirectionPressed += HandleDirectionPressed;
+        }
     }
 
     private void OnDisable()
@@ -46,6 +57,11 @@ public class GameManager : MonoBehaviour
         if (keyboardInputController != null)
         {
             keyboardInputController.DirectionPressed -= HandleDirectionPressed;
+        }
+
+        if (swipeInputController != null)
+        {
+            swipeInputController.DirectionPressed -= HandleDirectionPressed;
         }
     }
 

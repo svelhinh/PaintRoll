@@ -300,6 +300,7 @@ GameObject:
   - component: {fileID: 1473422630}
   - component: {fileID: 1473422632}
   - component: {fileID: 1473422631}
+  - component: {fileID: 1473422633}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -378,6 +379,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84a9d9ccd5aa305478d1c41a0a891c68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyboardInputController
+--- !u!114 &1473422633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473422627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc36b87e91c47bd4ea80ec2cdbca07d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwipeInputController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
