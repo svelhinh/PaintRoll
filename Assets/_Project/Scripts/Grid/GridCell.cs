@@ -30,15 +30,22 @@ public class GridCell : MonoBehaviour
         UpdateVisual();
     }
 
-    public void Paint()
+    public bool Paint()
     {
         if (IsObstacle)
         {
-            return;
+            return false;
+        }
+
+        if (IsPainted)
+        {
+            return false;
         }
 
         IsPainted = true;
         UpdateVisual();
+
+        return true;
     }
 
     private void UpdateVisual()

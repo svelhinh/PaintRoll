@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private KeyboardInputController keyboardInputController;
     [SerializeField] private RollerMovementController rollerMovementController;
     [SerializeField] private SwipeInputController swipeInputController;
+    [SerializeField] private PaintingController paintingController;
 
     [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
@@ -36,6 +37,11 @@ public class GameManager : MonoBehaviour
         if (swipeInputController == null)
         {
             swipeInputController = GetComponent<SwipeInputController>();
+        }
+
+        if (paintingController == null)
+        {
+            paintingController = GetComponent<PaintingController>();
         }
     }
 
@@ -78,9 +84,10 @@ public class GameManager : MonoBehaviour
 
         SpawnRoller(currentLevel.StartPosition);
 
-        gridManager.PaintCell(currentLevel.StartPosition);
-
         rollerMovementController.Initialize(roller, gridManager);
+        paintingController.Initialize(gridManager);
+
+        paintingController.PaintCell(currentLevel.StartPosition);
 
         Debug.Log($"Level loaded: {currentLevel.Name}");
     }
@@ -100,6 +107,13 @@ public class GameManager : MonoBehaviour
 
     private void HandleDirectionPressed(Vector2Int direction)
     {
-        rollerMovementController.TryMove(direction);
+        MovementResult movementResult = rollerMovementController.TryMove(direction);
+
+        if (movementResult == null || !movementResult.CanMove)
+        {
+            return;
+        }
+
+        paintingController.PaintMovementPath(movementResult);
     }
 }

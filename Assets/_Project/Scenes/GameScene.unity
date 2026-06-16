@@ -301,6 +301,7 @@ GameObject:
   - component: {fileID: 1473422632}
   - component: {fileID: 1473422631}
   - component: {fileID: 1473422633}
+  - component: {fileID: 1473422634}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -338,6 +339,8 @@ MonoBehaviour:
   gridManager: {fileID: 1473422630}
   keyboardInputController: {fileID: 1473422632}
   rollerMovementController: {fileID: 1473422631}
+  swipeInputController: {fileID: 1473422633}
+  paintingController: {fileID: 1473422634}
   rollerPrefab: {fileID: 1343647235712871458, guid: 6b24cf21d8aa5c34090f5c815946a4eb, type: 3}
 --- !u!114 &1473422630
 MonoBehaviour:
@@ -391,6 +394,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc36b87e91c47bd4ea80ec2cdbca07d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SwipeInputController
+  minimumSwipeDistance: 80
+--- !u!114 &1473422634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473422627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a87d883a181bbc5468faa025e83ac670, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PaintingController
+  logPainting: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
