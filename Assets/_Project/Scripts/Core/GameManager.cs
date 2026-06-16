@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private RollerMovementController rollerMovementController;
     [SerializeField] private SwipeInputController swipeInputController;
     [SerializeField] private PaintingController paintingController;
+    [SerializeField] private LevelProgressController levelProgressController;
 
     [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
@@ -42,6 +43,11 @@ public class GameManager : MonoBehaviour
         if (paintingController == null)
         {
             paintingController = GetComponent<PaintingController>();
+        }
+
+        if (levelProgressController == null)
+        {
+            levelProgressController = GetComponent<LevelProgressController>();
         }
     }
 
@@ -80,6 +86,8 @@ public class GameManager : MonoBehaviour
     {
         currentLevel = levelData;
 
+        levelProgressController.Initialize(currentLevel);
+
         gridManager.GenerateGrid(currentLevel);
 
         SpawnRoller(currentLevel.StartPosition);
@@ -87,7 +95,8 @@ public class GameManager : MonoBehaviour
         rollerMovementController.Initialize(roller, gridManager);
         paintingController.Initialize(gridManager);
 
-        paintingController.PaintCell(currentLevel.StartPosition);
+        bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition);
+        levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
 
         Debug.Log($"Level loaded: {currentLevel.Name}");
     }
@@ -114,6 +123,30 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        paintingController.PaintMovementPath(movementResult);
+        int newlyPaintedCellsCount = paintingController.PaintMovementPath(movementResult);
+
+        levelProgressController.AddPaintedCells(newlyPaintedCellsCount);
+    }
+
+    private int CalculatePaintableCellsCount(LevelData levelData)
+    {
+        int totalCells = levelData.Width * levelData.Height;
+        int validObstacleCount = 0;
+
+        foreach (Vector2Int obstaclePosition in levelData.Obstacles)
+        {
+            bool isInsideGrid =
+                obstaclePosition.x >= 0 &&
+                obstaclePosition.x < levelData.Width &&
+                obstaclePosition.y >= 0 &&
+                obstaclePosition.y < levelData.Height;
+
+            if (isInsideGrid)
+            {
+                validObstacleCount++;
+            }
+        }
+
+        return totalCells - validObstacleCount;
     }
 }
