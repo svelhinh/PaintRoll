@@ -6,6 +6,7 @@ public class LevelProgressController : MonoBehaviour
 
     public int PaintableCellsCount { get; private set; }
     public int PaintedCellsCount { get; private set; }
+    public bool IsLevelComplete => PaintedCellsCount >= PaintableCellsCount;
 
     private GUIStyle debugLabelStyle;
 

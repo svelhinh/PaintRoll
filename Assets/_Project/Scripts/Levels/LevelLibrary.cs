@@ -8,13 +8,10 @@ public static class LevelLibrary
         return new LevelData(
             id: 1,
             levelName: "Test Level",
-            width: 4,
-            height: 4,
+            width: 2,
+            height: 2,
             startPosition: new Vector2Int(0, 0),
-            obstacles: new List<Vector2Int>
-            {
-                new Vector2Int(2, 0)
-            }
+            obstacles: new List<Vector2Int>()
         );
     }
 }

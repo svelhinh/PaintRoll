@@ -17,6 +17,9 @@ public class GameManager : MonoBehaviour
 
     private LevelData currentLevel;
     private RollerController roller;
+    private bool isLevelComplete;
+    private GUIStyle levelCompleteStyle;
+    private GUIStyle nextLevelButtonStyle;
 
     private void Awake()
     {
@@ -85,6 +88,7 @@ public class GameManager : MonoBehaviour
     private void LoadLevel(LevelData levelData)
     {
         currentLevel = levelData;
+        isLevelComplete = false;
 
         levelProgressController.Initialize(currentLevel);
 
@@ -116,6 +120,11 @@ public class GameManager : MonoBehaviour
 
     private void HandleDirectionPressed(Vector2Int direction)
     {
+        if (isLevelComplete)
+        {
+            return;
+        }
+
         MovementResult movementResult = rollerMovementController.TryMove(direction);
 
         if (movementResult == null || !movementResult.CanMove)
@@ -124,8 +133,12 @@ public class GameManager : MonoBehaviour
         }
 
         int newlyPaintedCellsCount = paintingController.PaintMovementPath(movementResult);
-
         levelProgressController.AddPaintedCells(newlyPaintedCellsCount);
+
+        if (levelProgressController.IsLevelComplete)
+        {
+            CompleteLevel();
+        }
     }
 
     private int CalculatePaintableCellsCount(LevelData levelData)
@@ -148,5 +161,58 @@ public class GameManager : MonoBehaviour
         }
 
         return totalCells - validObstacleCount;
+    }
+
+    private void CompleteLevel()
+    {
+        if (isLevelComplete)
+        {
+            return;
+        }
+
+        isLevelComplete = true;
+
+        Debug.Log("Level Complete");
+    }
+
+    private void OnGUI()
+    {
+        if (!isLevelComplete)
+        {
+            return;
+        }
+
+        if (levelCompleteStyle == null)
+        {
+            levelCompleteStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 72,
+                alignment = TextAnchor.MiddleCenter,
+                normal =
+            {
+                textColor = Color.white
+            }
+            };
+        }
+
+        GUI.Label(new Rect(0, Screen.height / 2f - 80f, Screen.width, 160f), "Level Complete", levelCompleteStyle);
+
+        if (nextLevelButtonStyle == null)
+        {
+            nextLevelButtonStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 48,
+                alignment = TextAnchor.MiddleCenter
+            };
+        }
+
+        if (GUI.Button(
+        new Rect(Screen.width / 2f - 250f, Screen.height / 2f + 100f, 500f, 120f),
+        "Next Level",
+        nextLevelButtonStyle
+    ))
+        {
+            Debug.Log("Next Level button clicked.");
+        }
     }
 }
