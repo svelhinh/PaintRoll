@@ -8,8 +8,6 @@ public class LevelProgressController : MonoBehaviour
     public int PaintedCellsCount { get; private set; }
     public bool IsLevelComplete => PaintedCellsCount >= PaintableCellsCount;
 
-    private GUIStyle debugLabelStyle;
-
     public void Initialize(LevelData levelData)
     {
         PaintableCellsCount = CalculatePaintableCellsCount(levelData);
@@ -65,31 +63,5 @@ public class LevelProgressController : MonoBehaviour
         {
             Debug.Log($"Painted: {PaintedCellsCount} / {PaintableCellsCount}");
         }
-    }
-
-    private void OnGUI()
-    {
-        if (!logProgress)
-        {
-            return;
-        }
-
-        if (debugLabelStyle == null)
-        {
-            debugLabelStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 64,
-                normal =
-            {
-                textColor = Color.white
-            }
-            };
-        }
-
-        GUI.Label(
-            new Rect(40, 40, 800, 120),
-            $"Painted: {PaintedCellsCount} / {PaintableCellsCount}",
-            debugLabelStyle
-        );
     }
 }
