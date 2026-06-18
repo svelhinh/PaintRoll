@@ -8,11 +8,13 @@ public class GameUIController : MonoBehaviour
 
     public event Action NextLevelClicked;
     public event Action RestartClicked;
+    public event Action PlayAgainClicked;
 
     private Label progressLabel;
     private VisualElement victoryPanel;
     private Button restartButton;
     private Button nextLevelButton;
+    private Button playAgainButton;
 
     private LevelProgressController levelProgressController;
 
@@ -40,6 +42,7 @@ public class GameUIController : MonoBehaviour
         victoryPanel = root.Q<VisualElement>("VictoryPanel");
         restartButton = root.Q<Button>("RestartButton");
         nextLevelButton = root.Q<Button>("NextLevelButton");
+        playAgainButton = root.Q<Button>("PlayAgainButton");
 
         if (restartButton != null)
         {
@@ -49,6 +52,11 @@ public class GameUIController : MonoBehaviour
         if (nextLevelButton != null)
         {
             nextLevelButton.clicked += HandleNextLevelClicked;
+        }
+
+        if (playAgainButton != null)
+        {
+            playAgainButton.clicked += HandlePlayAgainClicked;
         }
 
         HideLevelComplete();
@@ -71,6 +79,11 @@ public class GameUIController : MonoBehaviour
             nextLevelButton.style.display = DisplayStyle.Flex;
         }
 
+        if (playAgainButton != null)
+        {
+            playAgainButton.style.display = DisplayStyle.None;
+        }
+
         UpdateProgress();
     }
 
@@ -82,6 +95,12 @@ public class GameUIController : MonoBehaviour
     private void HandleNextLevelClicked()
     {
         NextLevelClicked?.Invoke();
+    }
+
+    private void HandlePlayAgainClicked()
+    {
+        Debug.Log("Play again button clicked in UI.");
+        PlayAgainClicked?.Invoke();
     }
 
     public void UpdateProgress()
@@ -122,6 +141,11 @@ public class GameUIController : MonoBehaviour
         {
             nextLevelButton.clicked -= HandleNextLevelClicked;
         }
+
+        if (playAgainButton != null)
+        {
+            playAgainButton.clicked -= HandlePlayAgainClicked;
+        }
     }
 
     public void ShowAllLevelsComplete()
@@ -141,6 +165,11 @@ public class GameUIController : MonoBehaviour
         if (nextLevelButton != null)
         {
             nextLevelButton.style.display = DisplayStyle.None;
+        }
+
+        if (playAgainButton != null)
+        {
+            playAgainButton.style.display = DisplayStyle.Flex;
         }
     }
 }

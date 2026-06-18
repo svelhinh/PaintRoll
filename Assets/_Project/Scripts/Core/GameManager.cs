@@ -76,6 +76,7 @@ public class GameManager : MonoBehaviour
         {
             gameUIController.NextLevelClicked += HandleNextLevelClicked;
             gameUIController.RestartClicked += HandleRestartClicked;
+            gameUIController.PlayAgainClicked += HandlePlayAgainClicked;
         }
     }
 
@@ -95,6 +96,7 @@ public class GameManager : MonoBehaviour
         {
             gameUIController.NextLevelClicked -= HandleNextLevelClicked;
             gameUIController.RestartClicked -= HandleRestartClicked;
+            gameUIController.PlayAgainClicked -= HandlePlayAgainClicked;
         }
     }
 
@@ -229,5 +231,11 @@ public class GameManager : MonoBehaviour
         Debug.Log("Restart level.");
 
         LoadLevel(currentLevel);
+    }
+
+    private void HandlePlayAgainClicked()
+    {
+        currentLevelIndex = 0;
+        LoadLevel(levels[currentLevelIndex]);
     }
 }
