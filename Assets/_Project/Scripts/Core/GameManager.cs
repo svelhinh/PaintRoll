@@ -73,6 +73,7 @@ public class GameManager : MonoBehaviour
         if (gameUIController != null)
         {
             gameUIController.NextLevelClicked += HandleNextLevelClicked;
+            gameUIController.RestartClicked += HandleRestartClicked;
         }
     }
 
@@ -91,6 +92,7 @@ public class GameManager : MonoBehaviour
         if (gameUIController != null)
         {
             gameUIController.NextLevelClicked -= HandleNextLevelClicked;
+            gameUIController.RestartClicked -= HandleRestartClicked;
         }
     }
 
@@ -116,6 +118,8 @@ public class GameManager : MonoBehaviour
 
         bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition);
         levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
+
+        gameUIController.UpdateProgress();
 
         Debug.Log($"Level loaded: {currentLevel.Name}");
     }
@@ -149,6 +153,8 @@ public class GameManager : MonoBehaviour
 
         int newlyPaintedCellsCount = paintingController.PaintMovementPath(movementResult);
         levelProgressController.AddPaintedCells(newlyPaintedCellsCount);
+
+        gameUIController.UpdateProgress();
 
         if (levelProgressController.IsLevelComplete)
         {
@@ -195,5 +201,18 @@ public class GameManager : MonoBehaviour
     private void HandleNextLevelClicked()
     {
         Debug.Log("Next Level button clicked.");
+    }
+
+    private void HandleRestartClicked()
+    {
+        if (currentLevel == null)
+        {
+            Debug.LogWarning("Cannot restart: no current level loaded.");
+            return;
+        }
+
+        Debug.Log("Restart level.");
+
+        LoadLevel(currentLevel);
     }
 }

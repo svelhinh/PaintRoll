@@ -1,112 +1,115 @@
 using UnityEngine;
 using System;
+using UnityEngine.UIElements;
 
 public class GameUIController : MonoBehaviour
 {
     [SerializeField] private bool logProgress = true;
 
+    [SerializeField] private UIDocument uiDocument;
+
     public event Action NextLevelClicked;
+    public event Action RestartClicked;
+
+    private Label progressLabel;
+    private VisualElement victoryPanel;
+    private Button restartButton;
+    private Button nextLevelButton;
 
     private LevelProgressController levelProgressController;
-    private GUIStyle progressLabelStyle;
-    private bool isLevelComplete;
-    private GUIStyle levelCompleteStyle;
-    private GUIStyle nextLevelButtonStyle;
+
+    private void Awake()
+    {
+        if (uiDocument == null)
+        {
+            uiDocument = GetComponent<UIDocument>();
+        }
+
+        BindUIElements();
+    }
+
+    private void BindUIElements()
+    {
+        if (uiDocument == null)
+        {
+            Debug.LogWarning("Cannot bind UI: UIDocument is missing.");
+            return;
+        }
+
+        VisualElement root = uiDocument.rootVisualElement;
+
+        progressLabel = root.Q<Label>("ProgressLabel");
+        victoryPanel = root.Q<VisualElement>("VictoryPanel");
+        restartButton = root.Q<Button>("RestartButton");
+        nextLevelButton = root.Q<Button>("NextLevelButton");
+
+        if (restartButton != null)
+        {
+            restartButton.clicked += HandleRestartClicked;
+        }
+
+        if (nextLevelButton != null)
+        {
+            nextLevelButton.clicked += HandleNextLevelClicked;
+        }
+
+        HideLevelComplete();
+    }
 
     public void Initialize(LevelProgressController progressController)
     {
         levelProgressController = progressController;
-        isLevelComplete = false;
+        HideLevelComplete();
+        UpdateProgress();
     }
 
-    private void OnGUI()
+    private void HandleRestartClicked()
     {
-        DrawProgressDebug();
-        DrawLevelComplete();
-        DrawNextLevelButton();
+        RestartClicked?.Invoke();
     }
 
-    private void DrawProgressDebug()
+    private void HandleNextLevelClicked()
     {
-        if (!logProgress || levelProgressController == null)
+        NextLevelClicked?.Invoke();
+    }
+
+    public void UpdateProgress()
+    {
+        if (progressLabel == null || levelProgressController == null)
         {
             return;
         }
 
-        if (progressLabelStyle == null)
-        {
-            progressLabelStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 64,
-                normal =
-                {
-                    textColor = Color.white
-                }
-            };
-        }
-
-        GUI.Label(
-            new Rect(40, 40, 800, 120),
-            $"Painted: {levelProgressController.PaintedCellsCount} / {levelProgressController.PaintableCellsCount}",
-            progressLabelStyle
-        );
-    }
-
-    private void DrawLevelComplete()
-    {
-        if (!isLevelComplete)
-        {
-            return;
-        }
-
-        if (levelCompleteStyle == null)
-        {
-            levelCompleteStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 72,
-                alignment = TextAnchor.MiddleCenter,
-                normal =
-            {
-                textColor = Color.white
-            }
-            };
-        }
-
-        GUI.Label(
-            new Rect(0, Screen.height / 2f - 80f, Screen.width, 160f),
-            "Level Complete",
-            levelCompleteStyle
-        );
-    }
-
-    private void DrawNextLevelButton()
-    {
-        if (!isLevelComplete)
-        {
-            return;
-        }
-
-        if (nextLevelButtonStyle == null)
-        {
-            nextLevelButtonStyle = new GUIStyle(GUI.skin.button)
-            {
-                fontSize = 48,
-                alignment = TextAnchor.MiddleCenter
-            };
-        }
-
-        if (GUI.Button(
-                new Rect(Screen.width / 2f - 250f, Screen.height / 2f + 100f, 500f, 120f),
-                "Next Level",
-                nextLevelButtonStyle
-            ))
-        {
-            NextLevelClicked?.Invoke();
-        }
+        progressLabel.text =
+            $"Painted: {levelProgressController.PaintedCellsCount} / {levelProgressController.PaintableCellsCount}";
     }
 
     public void ShowLevelComplete()
     {
-        isLevelComplete = true;
+        if (victoryPanel != null)
+        {
+            victoryPanel.style.display = DisplayStyle.Flex;
+        }
+    }
+
+    public void HideLevelComplete()
+    {
+        if (victoryPanel != null)
+        {
+            victoryPanel.style.display = DisplayStyle.None;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (restartButton != null)
+        {
+            restartButton.clicked -= HandleRestartClicked;
+        }
+
+        if (nextLevelButton != null)
+        {
+            nextLevelButton.clicked -= HandleNextLevelClicked;
+        }
     }
 }
