@@ -9,12 +9,18 @@ public class GameManager : MonoBehaviour
     [SerializeField] private KeyboardInputController keyboardInputController;
     [SerializeField] private RollerMovementController rollerMovementController;
     [SerializeField] private SwipeInputController swipeInputController;
+    [SerializeField] private PaintingController paintingController;
+    [SerializeField] private LevelProgressController levelProgressController;
+    [SerializeField] private GameUIController gameUIController;
 
     [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
 
     private LevelData currentLevel;
     private RollerController roller;
+    private bool isLevelComplete;
+    private List<LevelData> levels;
+    private int currentLevelIndex;
 
     private void Awake()
     {
@@ -37,6 +43,21 @@ public class GameManager : MonoBehaviour
         {
             swipeInputController = GetComponent<SwipeInputController>();
         }
+
+        if (paintingController == null)
+        {
+            paintingController = GetComponent<PaintingController>();
+        }
+
+        if (levelProgressController == null)
+        {
+            levelProgressController = GetComponent<LevelProgressController>();
+        }
+
+        if (gameUIController == null)
+        {
+            gameUIController = GetComponent<GameUIController>();
+        }
     }
 
     private void OnEnable()
@@ -49,6 +70,13 @@ public class GameManager : MonoBehaviour
         if (swipeInputController != null)
         {
             swipeInputController.DirectionPressed += HandleDirectionPressed;
+        }
+
+        if (gameUIController != null)
+        {
+            gameUIController.NextLevelClicked += HandleNextLevelClicked;
+            gameUIController.RestartClicked += HandleRestartClicked;
+            gameUIController.PlayAgainClicked += HandlePlayAgainClicked;
         }
     }
 
@@ -63,24 +91,42 @@ public class GameManager : MonoBehaviour
         {
             swipeInputController.DirectionPressed -= HandleDirectionPressed;
         }
+
+        if (gameUIController != null)
+        {
+            gameUIController.NextLevelClicked -= HandleNextLevelClicked;
+            gameUIController.RestartClicked -= HandleRestartClicked;
+            gameUIController.PlayAgainClicked -= HandlePlayAgainClicked;
+        }
     }
 
     void Start()
     {
-        LoadLevel(LevelLibrary.GetTestLevel());
+        levels = LevelLibrary.GetPrototypeLevels();
+        currentLevelIndex = 0;
+
+        LoadLevel(levels[currentLevelIndex]);
     }
 
     private void LoadLevel(LevelData levelData)
     {
         currentLevel = levelData;
+        isLevelComplete = false;
+
+        levelProgressController.Initialize(currentLevel);
+        gameUIController.Initialize(levelProgressController);
 
         gridManager.GenerateGrid(currentLevel);
 
         SpawnRoller(currentLevel.StartPosition);
 
-        gridManager.PaintCell(currentLevel.StartPosition);
-
         rollerMovementController.Initialize(roller, gridManager);
+        paintingController.Initialize(gridManager);
+
+        bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition);
+        levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
+
+        gameUIController.UpdateProgress();
 
         Debug.Log($"Level loaded: {currentLevel.Name}");
     }
@@ -100,6 +146,96 @@ public class GameManager : MonoBehaviour
 
     private void HandleDirectionPressed(Vector2Int direction)
     {
-        rollerMovementController.TryMove(direction);
+        if (isLevelComplete)
+        {
+            return;
+        }
+
+        MovementResult movementResult = rollerMovementController.TryMove(direction);
+
+        if (movementResult == null || !movementResult.CanMove)
+        {
+            return;
+        }
+
+        int newlyPaintedCellsCount = paintingController.PaintMovementPath(movementResult);
+        levelProgressController.AddPaintedCells(newlyPaintedCellsCount);
+
+        gameUIController.UpdateProgress();
+
+        if (levelProgressController.IsLevelComplete)
+        {
+            CompleteLevel();
+        }
+    }
+
+    private int CalculatePaintableCellsCount(LevelData levelData)
+    {
+        int totalCells = levelData.Width * levelData.Height;
+        int validObstacleCount = 0;
+
+        foreach (Vector2Int obstaclePosition in levelData.Obstacles)
+        {
+            bool isInsideGrid =
+                obstaclePosition.x >= 0 &&
+                obstaclePosition.x < levelData.Width &&
+                obstaclePosition.y >= 0 &&
+                obstaclePosition.y < levelData.Height;
+
+            if (isInsideGrid)
+            {
+                validObstacleCount++;
+            }
+        }
+
+        return totalCells - validObstacleCount;
+    }
+
+    private void CompleteLevel()
+    {
+        if (isLevelComplete)
+        {
+            return;
+        }
+
+        isLevelComplete = true;
+
+        gameUIController.ShowLevelComplete();
+
+        Debug.Log("Level Complete");
+    }
+
+    private void HandleNextLevelClicked()
+    {
+        int nextLevelIndex = currentLevelIndex + 1;
+
+        if (nextLevelIndex >= levels.Count)
+        {
+            Debug.Log("No more levels.");
+            gameUIController.ShowAllLevelsComplete();
+            return;
+        }
+
+        currentLevelIndex = nextLevelIndex;
+        LoadLevel(levels[currentLevelIndex]);
+    }
+
+    private void HandleRestartClicked()
+    {
+        if (currentLevel == null)
+        {
+            Debug.LogWarning("Cannot restart: no current level loaded.");
+            return;
+        }
+
+        Debug.Log("Restart level.");
+
+        LoadLevel(currentLevel);
+    }
+
+    private void HandlePlayAgainClicked()
+    {
+        currentLevelIndex = 0;
+        LoadLevel(levels[currentLevelIndex]);
     }
 }

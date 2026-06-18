@@ -16,7 +16,7 @@ public class LevelData
 
     public LevelData(
         int id,
-        string levelName,
+        string name,
         int width,
         int height,
         Vector2Int startPosition,
@@ -24,7 +24,7 @@ public class LevelData
     )
     {
         this.Id = id;
-        this.Name = levelName;
+        this.Name = name;
         this.Width = width;
         this.Height = height;
         this.StartPosition = startPosition;

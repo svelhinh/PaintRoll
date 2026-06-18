@@ -1,0 +1,11 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Root" class="game-ui-root" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 0; bottom: 0;">
+        <ui:Label text="Painted: 0 / 0" name="ProgressLabel" class="progress-label" style="position: absolute; left: 40px; top: 40px; width: 600px; height: 100px; font-size: 48px; color: rgb(255, 255, 255);"/>
+        <ui:VisualElement name="VictoryPanel" class="victory-panel" style="flex-grow: 1; display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.314);">
+            <ui:Label text="Level Complete" name="LevelCompleteLabel" class="level-complete-label" style="font-size: 72px; -unity-text-outline-color: rgb(255, 255, 255); color: rgb(255, 255, 255); -unity-text-align: middle-center; width: 900px; height: 140px;"/>
+            <ui:Button text="Next Level" name="NextLevelButton" class="next-level-button" style="width: 500px; height: 120px; top: 40px; font-size: 48px; display: flex;"/>
+            <ui:Button text="Play Again" name="PlayAgainButton" style="width: 500px; height: 120px; font-size: 48px; top: 40px; left: auto; position: relative; display: none;"/>
+        </ui:VisualElement>
+        <ui:Button text="Restart" name="RestartButton" class="restart-button" style="position: absolute; top: 40px; right: 40px; width: 300px; height: 100px; font-size: 42px;"/>
+    </ui:VisualElement>
+</ui:UXML>

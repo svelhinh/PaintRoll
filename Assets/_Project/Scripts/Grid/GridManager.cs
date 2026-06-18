@@ -61,15 +61,30 @@ public class GridManager : MonoBehaviour
         return Vector3.zero;
     }
 
-    public void PaintCell(Vector2Int gridPosition)
+    public bool PaintCell(Vector2Int gridPosition)
     {
         if (cells.TryGetValue(gridPosition, out GridCell cell))
         {
-            cell.Paint();
-            return;
+            return cell.Paint();
         }
 
         Debug.LogWarning($"Cannot paint cell at position {gridPosition}: cell not found.");
+        return false;
+    }
+
+    public int PaintCells(IEnumerable<Vector2Int> gridPositions)
+    {
+        int newlyPaintedCellsCount = 0;
+
+        foreach (Vector2Int gridPosition in gridPositions)
+        {
+            if (PaintCell(gridPosition))
+            {
+                newlyPaintedCellsCount++;
+            }
+        }
+
+        return newlyPaintedCellsCount;
     }
 
     private Vector3 CalculateGridOffset(int width, int height)
