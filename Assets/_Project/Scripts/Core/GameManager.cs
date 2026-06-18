@@ -19,6 +19,8 @@ public class GameManager : MonoBehaviour
     private LevelData currentLevel;
     private RollerController roller;
     private bool isLevelComplete;
+    private List<LevelData> levels;
+    private int currentLevelIndex;
 
     private void Awake()
     {
@@ -98,7 +100,10 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        LoadLevel(LevelLibrary.GetTestLevel());
+        levels = LevelLibrary.GetPrototypeLevels();
+        currentLevelIndex = 0;
+
+        LoadLevel(levels[currentLevelIndex]);
     }
 
     private void LoadLevel(LevelData levelData)
@@ -200,7 +205,17 @@ public class GameManager : MonoBehaviour
 
     private void HandleNextLevelClicked()
     {
-        Debug.Log("Next Level button clicked.");
+        int nextLevelIndex = currentLevelIndex + 1;
+
+        if (nextLevelIndex >= levels.Count)
+        {
+            Debug.Log("No more levels.");
+            gameUIController.ShowAllLevelsComplete();
+            return;
+        }
+
+        currentLevelIndex = nextLevelIndex;
+        LoadLevel(levels[currentLevelIndex]);
     }
 
     private void HandleRestartClicked()

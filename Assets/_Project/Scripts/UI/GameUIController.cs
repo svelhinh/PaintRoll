@@ -4,8 +4,6 @@ using UnityEngine.UIElements;
 
 public class GameUIController : MonoBehaviour
 {
-    [SerializeField] private bool logProgress = true;
-
     [SerializeField] private UIDocument uiDocument;
 
     public event Action NextLevelClicked;
@@ -60,6 +58,19 @@ public class GameUIController : MonoBehaviour
     {
         levelProgressController = progressController;
         HideLevelComplete();
+
+        Label levelCompleteLabel = victoryPanel?.Q<Label>("LevelCompleteLabel");
+
+        if (levelCompleteLabel != null)
+        {
+            levelCompleteLabel.text = "Level Complete";
+        }
+
+        if (nextLevelButton != null)
+        {
+            nextLevelButton.style.display = DisplayStyle.Flex;
+        }
+
         UpdateProgress();
     }
 
@@ -110,6 +121,26 @@ public class GameUIController : MonoBehaviour
         if (nextLevelButton != null)
         {
             nextLevelButton.clicked -= HandleNextLevelClicked;
+        }
+    }
+
+    public void ShowAllLevelsComplete()
+    {
+        if (victoryPanel != null)
+        {
+            victoryPanel.style.display = DisplayStyle.Flex;
+        }
+
+        Label levelCompleteLabel = victoryPanel?.Q<Label>("LevelCompleteLabel");
+
+        if (levelCompleteLabel != null)
+        {
+            levelCompleteLabel.text = "All levels complete";
+        }
+
+        if (nextLevelButton != null)
+        {
+            nextLevelButton.style.display = DisplayStyle.None;
         }
     }
 }
