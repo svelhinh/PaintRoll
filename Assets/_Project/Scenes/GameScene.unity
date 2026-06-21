@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -256,6 +257,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc60db6979b28e542bc9271fcbce7d06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelCameraController
+  cameraPadding: 0.75
+  cellWorldSize: 1
+  minimumOrthographicSize: 4
+  cameraOffset: {x: 0, y: 0}
 --- !u!1 &945537654
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,12 +417,8 @@ MonoBehaviour:
   paintingController: {fileID: 1473422634}
   levelProgressController: {fileID: 1473422635}
   gameUIController: {fileID: 1473422636}
+  levelCameraController: {fileID: 519420033}
   rollerPrefab: {fileID: 1343647235712871458, guid: 6b24cf21d8aa5c34090f5c815946a4eb, type: 3}
-  gameCamera: {fileID: 519420031}
-  cameraPadding: 0.75
-  cellWorldSize: 1
-  minimumOrthographicSize: 4
-  cameraOffset: {x: 0, y: 0}
 --- !u!114 &1473422630
 MonoBehaviour:
   m_ObjectHideFlags: 0

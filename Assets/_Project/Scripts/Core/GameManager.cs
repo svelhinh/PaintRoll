@@ -12,16 +12,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PaintingController paintingController;
     [SerializeField] private LevelProgressController levelProgressController;
     [SerializeField] private GameUIController gameUIController;
+    [SerializeField] private LevelCameraController levelCameraController;
 
     [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
-
-    [Header("Camera Framing")]
-    [SerializeField] private Camera gameCamera;
-    [SerializeField] private float cameraPadding = 0.75f;
-    [SerializeField] private float cellWorldSize = 1f;
-    [SerializeField] private float minimumOrthographicSize = 4f;
-    [SerializeField] private Vector2 cameraOffset = Vector2.zero;
 
     private LevelData currentLevel;
     private RollerController roller;
@@ -125,7 +119,7 @@ public class GameManager : MonoBehaviour
 
         gridManager.GenerateGrid(currentLevel);
 
-        FrameCameraForLevel(levelData);
+        levelCameraController.FrameLevel(levelData);
 
         SpawnRoller(currentLevel.StartPosition);
 
@@ -246,37 +240,5 @@ public class GameManager : MonoBehaviour
     {
         currentLevelIndex = 0;
         LoadLevel(levels[currentLevelIndex]);
-    }
-
-    private void FrameCameraForLevel(LevelData levelData)
-    {
-        if (gameCamera == null)
-        {
-            gameCamera = Camera.main;
-        }
-
-        if (gameCamera == null)
-        {
-            Debug.LogWarning("No camera found to frame the level.");
-            return;
-        }
-
-        float gridCenterX = 0f;
-        float gridCenterY = 0f;
-
-        gameCamera.transform.position = new Vector3(
-            gridCenterX + cameraOffset.x,
-            gridCenterY + cameraOffset.y,
-            gameCamera.transform.position.z
-        );
-
-        float requiredVerticalSize = (levelData.Height * cellWorldSize * 0.5f) + cameraPadding;
-        float requiredHorizontalSize = ((levelData.Width * cellWorldSize * 0.5f) + cameraPadding) / gameCamera.aspect;
-
-        gameCamera.orthographicSize = Mathf.Max(
-            minimumOrthographicSize,
-            requiredVerticalSize,
-            requiredHorizontalSize
-        );
     }
 }
