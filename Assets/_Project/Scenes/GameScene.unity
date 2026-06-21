@@ -401,6 +401,11 @@ MonoBehaviour:
   levelProgressController: {fileID: 1473422635}
   gameUIController: {fileID: 1473422636}
   rollerPrefab: {fileID: 1343647235712871458, guid: 6b24cf21d8aa5c34090f5c815946a4eb, type: 3}
+  gameCamera: {fileID: 519420031}
+  cameraPadding: 0.75
+  cellWorldSize: 1
+  minimumOrthographicSize: 4
+  cameraOffset: {x: 0, y: 0}
 --- !u!114 &1473422630
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -492,7 +497,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 078da920ba24eb64e99685c7b4a99c44, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameUIController
-  logProgress: 1
   uiDocument: {fileID: 945537655}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
