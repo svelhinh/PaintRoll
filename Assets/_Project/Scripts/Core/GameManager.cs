@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
@@ -22,6 +23,7 @@ public class GameManager : MonoBehaviour
     private bool isLevelComplete;
     private List<LevelData> levels;
     private int currentLevelIndex;
+    private bool isMoving;
 
     private void Awake()
     {
@@ -126,7 +128,7 @@ public class GameManager : MonoBehaviour
         rollerMovementController.Initialize(roller, gridManager);
         paintingController.Initialize(gridManager);
 
-        bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition);
+        bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition, false);
         levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
 
         gameUIController.UpdateProgress();
@@ -141,10 +143,8 @@ public class GameManager : MonoBehaviour
             Destroy(roller.gameObject);
         }
 
-        Vector3 startWorldPosition = gridManager.GetCellWorldPosition(startPosition);
-
         roller = Instantiate(rollerPrefab);
-        roller.Initialize(startPosition, startWorldPosition);
+        roller.Initialize(startPosition, gridManager);
     }
 
     private void HandleDirectionPressed(Vector2Int direction)
@@ -154,22 +154,26 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        MovementResult movementResult = rollerMovementController.TryMove(direction);
-
-        if (movementResult == null || !movementResult.CanMove)
+        if (isMoving)
         {
             return;
         }
 
-        int newlyPaintedCellsCount = paintingController.PaintMovementPath(movementResult);
-        levelProgressController.AddPaintedCells(newlyPaintedCellsCount);
+        MovementResult movementResult = rollerMovementController.CalculateMovement(direction);
 
-        gameUIController.UpdateProgress();
-
-        if (levelProgressController.IsLevelComplete)
+        if (movementResult == null || !movementResult.CanMove)
         {
-            CompleteLevel();
+            Debug.Log("Movement impossible.");
+
+            if (roller != null)
+            {
+                roller.PlayInvalidMoveFeedback(direction);
+            }
+
+            return;
         }
+
+        StartCoroutine(HandleMovementAnimation(movementResult));
     }
 
     private int CalculatePaintableCellsCount(LevelData levelData)
@@ -225,6 +229,11 @@ public class GameManager : MonoBehaviour
 
     private void HandleRestartClicked()
     {
+        if (isMoving)
+        {
+            return;
+        }
+
         if (currentLevel == null)
         {
             Debug.LogWarning("Cannot restart: no current level loaded.");
@@ -240,5 +249,32 @@ public class GameManager : MonoBehaviour
     {
         currentLevelIndex = 0;
         LoadLevel(levels[currentLevelIndex]);
+    }
+
+    private IEnumerator HandleMovementAnimation(MovementResult movementResult)
+    {
+        isMoving = true;
+
+        yield return roller.MoveAlongPath(movementResult.Path, PaintReachedCell);
+
+        isMoving = false;
+
+        if (levelProgressController.IsLevelComplete)
+        {
+            CompleteLevel();
+        }
+    }
+
+    private void PaintReachedCell(Vector2Int gridPosition)
+    {
+        bool wasPainted = paintingController.PaintCell(gridPosition);
+
+        if (!wasPainted)
+        {
+            return;
+        }
+
+        levelProgressController.AddPaintedCells(1);
+        gameUIController.UpdateProgress();
     }
 }

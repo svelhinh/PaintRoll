@@ -11,7 +11,7 @@ public class PaintingController : MonoBehaviour
         gridManager = grid;
     }
 
-    public bool PaintCell(Vector2Int gridPosition)
+    public bool PaintCell(Vector2Int gridPosition, bool playFeedback = true)
     {
         if (gridManager == null)
         {
@@ -19,7 +19,7 @@ public class PaintingController : MonoBehaviour
             return false;
         }
 
-        bool wasPainted = gridManager.PaintCell(gridPosition);
+        bool wasPainted = gridManager.PaintCell(gridPosition, playFeedback);
 
         if (logPainting && wasPainted)
         {
@@ -29,7 +29,7 @@ public class PaintingController : MonoBehaviour
         return wasPainted;
     }
 
-    public int PaintMovementPath(MovementResult movementResult)
+    public int PaintMovementPath(MovementResult movementResult, bool playFeedback = true)
     {
         if (gridManager == null)
         {
@@ -42,7 +42,7 @@ public class PaintingController : MonoBehaviour
             return 0;
         }
 
-        int paintedCellsCount = gridManager.PaintCells(movementResult.Path);
+        int paintedCellsCount = gridManager.PaintCells(movementResult.Path, playFeedback);
 
         if (logPainting && paintedCellsCount > 0)
         {

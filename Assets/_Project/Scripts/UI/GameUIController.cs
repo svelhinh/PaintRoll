@@ -1,10 +1,17 @@
 using UnityEngine;
 using System;
+using System.Collections;
 using UnityEngine.UIElements;
 
 public class GameUIController : MonoBehaviour
 {
     [SerializeField] private UIDocument uiDocument;
+
+    [Header("Victory Feedback")]
+    [SerializeField] private float victoryPopStartScale = 0.9f;
+    [SerializeField] private float victoryPopDuration = 0.12f;
+
+    private Coroutine victoryFeedbackCoroutine;
 
     public event Action NextLevelClicked;
     public event Action RestartClicked;
@@ -119,6 +126,8 @@ public class GameUIController : MonoBehaviour
         if (victoryPanel != null)
         {
             victoryPanel.style.display = DisplayStyle.Flex;
+
+            PlayVictoryFeedback();
         }
     }
 
@@ -127,6 +136,7 @@ public class GameUIController : MonoBehaviour
         if (victoryPanel != null)
         {
             victoryPanel.style.display = DisplayStyle.None;
+            victoryPanel.transform.scale = Vector3.one;
         }
     }
 
@@ -153,6 +163,8 @@ public class GameUIController : MonoBehaviour
         if (victoryPanel != null)
         {
             victoryPanel.style.display = DisplayStyle.Flex;
+
+            PlayVictoryFeedback();
         }
 
         Label levelCompleteLabel = victoryPanel?.Q<Label>("LevelCompleteLabel");
@@ -171,5 +183,43 @@ public class GameUIController : MonoBehaviour
         {
             playAgainButton.style.display = DisplayStyle.Flex;
         }
+    }
+
+    private void PlayVictoryFeedback()
+    {
+        if (victoryPanel == null)
+        {
+            return;
+        }
+
+        if (victoryFeedbackCoroutine != null)
+        {
+            StopCoroutine(victoryFeedbackCoroutine);
+        }
+
+        victoryFeedbackCoroutine = StartCoroutine(PlayVictoryFeedbackCoroutine());
+    }
+
+    private IEnumerator PlayVictoryFeedbackCoroutine()
+    {
+        Vector3 startScale = Vector3.one * victoryPopStartScale;
+        Vector3 targetScale = Vector3.one;
+
+        victoryPanel.transform.scale = startScale;
+
+        float elapsedTime = 0f;
+
+        while (elapsedTime < victoryPopDuration)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float t = Mathf.Clamp01(elapsedTime / victoryPopDuration);
+            victoryPanel.transform.scale = Vector3.Lerp(startScale, targetScale, t);
+
+            yield return null;
+        }
+
+        victoryPanel.transform.scale = targetScale;
+        victoryFeedbackCoroutine = null;
     }
 }
