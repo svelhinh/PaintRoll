@@ -37,8 +37,7 @@ public class RollerMovementController : MonoBehaviour
             return movementResult;
         }
 
-        Vector3 targetWorldPosition = gridManager.GetCellWorldPosition(movementResult.TargetPosition);
-        roller.MoveTo(movementResult.TargetPosition, targetWorldPosition);
+        roller.MoveTo(movementResult.TargetPosition);
 
         if (logMoves)
         {
@@ -46,5 +45,14 @@ public class RollerMovementController : MonoBehaviour
         }
 
         return movementResult;
+    }
+
+    public MovementResult CalculateMovement(Vector2Int direction)
+    {
+        return MovementCalculator.Calculate(
+            roller.CurrentGridPosition,
+            direction,
+            gridManager
+        );
     }
 }

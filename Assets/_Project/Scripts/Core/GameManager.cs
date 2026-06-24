@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
@@ -12,22 +13,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PaintingController paintingController;
     [SerializeField] private LevelProgressController levelProgressController;
     [SerializeField] private GameUIController gameUIController;
+    [SerializeField] private LevelCameraController levelCameraController;
 
     [Header("Prefabs")]
     [SerializeField] private RollerController rollerPrefab;
-
-    [Header("Camera Framing")]
-    [SerializeField] private Camera gameCamera;
-    [SerializeField] private float cameraPadding = 0.75f;
-    [SerializeField] private float cellWorldSize = 1f;
-    [SerializeField] private float minimumOrthographicSize = 4f;
-    [SerializeField] private Vector2 cameraOffset = Vector2.zero;
 
     private LevelData currentLevel;
     private RollerController roller;
     private bool isLevelComplete;
     private List<LevelData> levels;
     private int currentLevelIndex;
+    private bool isMoving;
 
     private void Awake()
     {
@@ -125,19 +121,17 @@ public class GameManager : MonoBehaviour
 
         gridManager.GenerateGrid(currentLevel);
 
-        FrameCameraForLevel(levelData);
+        levelCameraController.FrameLevel(levelData);
 
         SpawnRoller(currentLevel.StartPosition);
 
         rollerMovementController.Initialize(roller, gridManager);
         paintingController.Initialize(gridManager);
 
-        bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition);
+        bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition, false);
         levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
 
         gameUIController.UpdateProgress();
-
-        Debug.Log($"Level loaded: {currentLevel.Name}");
     }
 
     private void SpawnRoller(Vector2Int startPosition)
@@ -147,10 +141,8 @@ public class GameManager : MonoBehaviour
             Destroy(roller.gameObject);
         }
 
-        Vector3 startWorldPosition = gridManager.GetCellWorldPosition(startPosition);
-
         roller = Instantiate(rollerPrefab);
-        roller.Initialize(startPosition, startWorldPosition);
+        roller.Initialize(startPosition, gridManager);
     }
 
     private void HandleDirectionPressed(Vector2Int direction)
@@ -160,22 +152,24 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        MovementResult movementResult = rollerMovementController.TryMove(direction);
-
-        if (movementResult == null || !movementResult.CanMove)
+        if (isMoving)
         {
             return;
         }
 
-        int newlyPaintedCellsCount = paintingController.PaintMovementPath(movementResult);
-        levelProgressController.AddPaintedCells(newlyPaintedCellsCount);
+        MovementResult movementResult = rollerMovementController.CalculateMovement(direction);
 
-        gameUIController.UpdateProgress();
-
-        if (levelProgressController.IsLevelComplete)
+        if (movementResult == null || !movementResult.CanMove)
         {
-            CompleteLevel();
+            if (roller != null)
+            {
+                roller.PlayInvalidMoveFeedback(direction);
+            }
+
+            return;
         }
+
+        StartCoroutine(HandleMovementAnimation(movementResult));
     }
 
     private int CalculatePaintableCellsCount(LevelData levelData)
@@ -210,8 +204,6 @@ public class GameManager : MonoBehaviour
         isLevelComplete = true;
 
         gameUIController.ShowLevelComplete();
-
-        Debug.Log("Level Complete");
     }
 
     private void HandleNextLevelClicked()
@@ -220,7 +212,6 @@ public class GameManager : MonoBehaviour
 
         if (nextLevelIndex >= levels.Count)
         {
-            Debug.Log("No more levels.");
             gameUIController.ShowAllLevelsComplete();
             return;
         }
@@ -231,13 +222,16 @@ public class GameManager : MonoBehaviour
 
     private void HandleRestartClicked()
     {
+        if (isMoving)
+        {
+            return;
+        }
+
         if (currentLevel == null)
         {
             Debug.LogWarning("Cannot restart: no current level loaded.");
             return;
         }
-
-        Debug.Log("Restart level.");
 
         LoadLevel(currentLevel);
     }
@@ -248,35 +242,30 @@ public class GameManager : MonoBehaviour
         LoadLevel(levels[currentLevelIndex]);
     }
 
-    private void FrameCameraForLevel(LevelData levelData)
+    private IEnumerator HandleMovementAnimation(MovementResult movementResult)
     {
-        if (gameCamera == null)
-        {
-            gameCamera = Camera.main;
-        }
+        isMoving = true;
 
-        if (gameCamera == null)
+        yield return roller.MoveAlongPath(movementResult.Path, PaintReachedCell);
+
+        isMoving = false;
+
+        if (levelProgressController.IsLevelComplete)
         {
-            Debug.LogWarning("No camera found to frame the level.");
+            CompleteLevel();
+        }
+    }
+
+    private void PaintReachedCell(Vector2Int gridPosition)
+    {
+        bool wasPainted = paintingController.PaintCell(gridPosition);
+
+        if (!wasPainted)
+        {
             return;
         }
 
-        float gridCenterX = 0f;
-        float gridCenterY = 0f;
-
-        gameCamera.transform.position = new Vector3(
-            gridCenterX + cameraOffset.x,
-            gridCenterY + cameraOffset.y,
-            gameCamera.transform.position.z
-        );
-
-        float requiredVerticalSize = (levelData.Height * cellWorldSize * 0.5f) + cameraPadding;
-        float requiredHorizontalSize = ((levelData.Width * cellWorldSize * 0.5f) + cameraPadding) / gameCamera.aspect;
-
-        gameCamera.orthographicSize = Mathf.Max(
-            minimumOrthographicSize,
-            requiredVerticalSize,
-            requiredHorizontalSize
-        );
+        levelProgressController.AddPaintedCells(1);
+        gameUIController.UpdateProgress();
     }
 }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GridManager : MonoBehaviour
+public class GridManager : MonoBehaviour, IGridWalkability
 {
     [Header("References")]
     [SerializeField] private Transform gridRoot;
@@ -61,24 +61,24 @@ public class GridManager : MonoBehaviour
         return Vector3.zero;
     }
 
-    public bool PaintCell(Vector2Int gridPosition)
+    public bool PaintCell(Vector2Int gridPosition, bool playFeedback = true)
     {
         if (cells.TryGetValue(gridPosition, out GridCell cell))
         {
-            return cell.Paint();
+            return cell.Paint(playFeedback);
         }
 
         Debug.LogWarning($"Cannot paint cell at position {gridPosition}: cell not found.");
         return false;
     }
 
-    public int PaintCells(IEnumerable<Vector2Int> gridPositions)
+    public int PaintCells(IEnumerable<Vector2Int> gridPositions, bool playFeedback = true)
     {
         int newlyPaintedCellsCount = 0;
 
         foreach (Vector2Int gridPosition in gridPositions)
         {
-            if (PaintCell(gridPosition))
+            if (PaintCell(gridPosition, playFeedback))
             {
                 newlyPaintedCellsCount++;
             }

@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -256,6 +257,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc60db6979b28e542bc9271fcbce7d06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelCameraController
+  cameraPadding: 0.75
+  cellWorldSize: 1
+  minimumOrthographicSize: 4
+  cameraOffset: {x: 0, y: 0}
 --- !u!1 &945537654
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,12 +417,8 @@ MonoBehaviour:
   paintingController: {fileID: 1473422634}
   levelProgressController: {fileID: 1473422635}
   gameUIController: {fileID: 1473422636}
+  levelCameraController: {fileID: 519420033}
   rollerPrefab: {fileID: 1343647235712871458, guid: 6b24cf21d8aa5c34090f5c815946a4eb, type: 3}
-  gameCamera: {fileID: 519420031}
-  cameraPadding: 0.75
-  cellWorldSize: 1
-  minimumOrthographicSize: 4
-  cameraOffset: {x: 0, y: 0}
 --- !u!114 &1473422630
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -433,7 +446,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 637375b8822faef49907e7cc8c0da704, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollerMovementController
-  logMoves: 1
+  logMoves: 0
 --- !u!114 &1473422632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -459,6 +472,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SwipeInputController
   minimumSwipeDistance: 80
+  maximumDirectionAngle: 25
 --- !u!114 &1473422634
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -471,7 +485,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a87d883a181bbc5468faa025e83ac670, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintingController
-  logPainting: 1
+  logPainting: 0
 --- !u!114 &1473422635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -484,7 +498,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f665c994ceeccb4d9adaaed93a5c89e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelProgressController
-  logProgress: 1
+  logProgress: 0
 --- !u!114 &1473422636
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -498,6 +512,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameUIController
   uiDocument: {fileID: 945537655}
+  victoryPopStartScale: 0.9
+  victoryPopDuration: 0.12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

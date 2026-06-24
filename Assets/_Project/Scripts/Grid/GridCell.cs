@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class GridCell : MonoBehaviour
@@ -9,6 +10,13 @@ public class GridCell : MonoBehaviour
     [SerializeField] private Color obstacleColor = new Color(0.15f, 0.15f, 0.15f);
     [SerializeField] private Color paintedColor = new Color(0.9f, 0.1f, 0.25f);
 
+    [Header("Paint Feedback")]
+    [SerializeField] private float paintPopScale = 1.08f;
+    [SerializeField] private float paintPopDuration = 0.08f;
+
+    private Vector3 baseScale;
+    private Coroutine paintFeedbackCoroutine;
+
     public Vector2Int GridPosition { get; private set; }
     public bool IsObstacle { get; private set; }
     public bool IsPainted { get; private set; }
@@ -19,6 +27,8 @@ public class GridCell : MonoBehaviour
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
+
+        baseScale = transform.localScale;
     }
 
     public void Initialize(Vector2Int gridPosition, bool isObstacle)
@@ -30,7 +40,7 @@ public class GridCell : MonoBehaviour
         UpdateVisual();
     }
 
-    public bool Paint()
+    public bool Paint(bool playFeedback = true)
     {
         if (IsObstacle)
         {
@@ -44,6 +54,10 @@ public class GridCell : MonoBehaviour
 
         IsPainted = true;
         UpdateVisual();
+        if (playFeedback)
+        {
+            PlayPaintFeedback();
+        }
 
         return true;
     }
@@ -68,5 +82,47 @@ public class GridCell : MonoBehaviour
         }
 
         spriteRenderer.color = emptyColor;
+    }
+
+    private void PlayPaintFeedback()
+    {
+        if (paintFeedbackCoroutine != null)
+        {
+            StopCoroutine(paintFeedbackCoroutine);
+        }
+
+        paintFeedbackCoroutine = StartCoroutine(PlayPaintFeedbackCoroutine());
+    }
+
+    private IEnumerator PlayPaintFeedbackCoroutine()
+    {
+        Vector3 targetScale = baseScale * paintPopScale;
+
+        float elapsedTime = 0f;
+
+        while (elapsedTime < paintPopDuration)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float t = Mathf.Clamp01(elapsedTime / paintPopDuration);
+            transform.localScale = Vector3.Lerp(baseScale, targetScale, t);
+
+            yield return null;
+        }
+
+        elapsedTime = 0f;
+
+        while (elapsedTime < paintPopDuration)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float t = Mathf.Clamp01(elapsedTime / paintPopDuration);
+            transform.localScale = Vector3.Lerp(targetScale, baseScale, t);
+
+            yield return null;
+        }
+
+        transform.localScale = baseScale;
+        paintFeedbackCoroutine = null;
     }
 }

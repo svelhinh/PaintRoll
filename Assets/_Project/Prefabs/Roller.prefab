@@ -104,3 +104,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b73329c696c8344a09e2ab3a2bd43c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollerController
+  moveStepDuration: 0.1

@@ -8,6 +8,7 @@ public class SwipeInputController : MonoBehaviour
 
     [Header("Settings")]
     [SerializeField] private float minimumSwipeDistance = 80f;
+    [SerializeField] private float maximumDirectionAngle = 25f;
 
     private Vector2 swipeStartPosition;
     private bool isTrackingSwipe;
@@ -31,8 +32,6 @@ public class SwipeInputController : MonoBehaviour
         {
             swipeStartPosition = touchscreen.primaryTouch.position.ReadValue();
             isTrackingSwipe = true;
-
-            Debug.Log($"Swipe start: {swipeStartPosition}");
         }
     }
 
@@ -54,26 +53,48 @@ public class SwipeInputController : MonoBehaviour
 
             if (swipeDelta.magnitude < minimumSwipeDistance)
             {
-                Debug.Log("Swipe ignored: too short.");
                 return;
             }
 
-            Vector2Int direction = GetDominantDirection(swipeDelta);
+            if (!TryGetDominantDirection(swipeDelta, out Vector2Int direction))
+            {
+                return;
+            }
+
             DirectionPressed?.Invoke(direction);
         }
     }
 
-    private Vector2Int GetDominantDirection(Vector2 swipeDelta)
+    private bool TryGetDominantDirection(Vector2 swipeDelta, out Vector2Int direction)
     {
-        if (Mathf.Abs(swipeDelta.x) > Mathf.Abs(swipeDelta.y))
+        direction = Vector2Int.zero;
+
+        Vector2 swipeDirection = swipeDelta.normalized;
+
+        if (Vector2.Angle(swipeDirection, Vector2.up) <= maximumDirectionAngle)
         {
-            return swipeDelta.x > 0
-                ? Vector2Int.right
-                : Vector2Int.left;
+            direction = Vector2Int.up;
+            return true;
         }
 
-        return swipeDelta.y > 0
-            ? Vector2Int.up
-            : Vector2Int.down;
+        if (Vector2.Angle(swipeDirection, Vector2.down) <= maximumDirectionAngle)
+        {
+            direction = Vector2Int.down;
+            return true;
+        }
+
+        if (Vector2.Angle(swipeDirection, Vector2.right) <= maximumDirectionAngle)
+        {
+            direction = Vector2Int.right;
+            return true;
+        }
+
+        if (Vector2.Angle(swipeDirection, Vector2.left) <= maximumDirectionAngle)
+        {
+            direction = Vector2Int.left;
+            return true;
+        }
+
+        return false;
     }
 }
