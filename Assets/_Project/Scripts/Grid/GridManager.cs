@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GridManager : MonoBehaviour
+public class GridManager : MonoBehaviour, IGridWalkability
 {
     [Header("References")]
     [SerializeField] private Transform gridRoot;
