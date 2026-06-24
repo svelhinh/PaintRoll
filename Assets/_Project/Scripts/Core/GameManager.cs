@@ -132,8 +132,6 @@ public class GameManager : MonoBehaviour
         levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
 
         gameUIController.UpdateProgress();
-
-        Debug.Log($"Level loaded: {currentLevel.Name}");
     }
 
     private void SpawnRoller(Vector2Int startPosition)
@@ -163,8 +161,6 @@ public class GameManager : MonoBehaviour
 
         if (movementResult == null || !movementResult.CanMove)
         {
-            Debug.Log("Movement impossible.");
-
             if (roller != null)
             {
                 roller.PlayInvalidMoveFeedback(direction);
@@ -208,8 +204,6 @@ public class GameManager : MonoBehaviour
         isLevelComplete = true;
 
         gameUIController.ShowLevelComplete();
-
-        Debug.Log("Level Complete");
     }
 
     private void HandleNextLevelClicked()
@@ -218,7 +212,6 @@ public class GameManager : MonoBehaviour
 
         if (nextLevelIndex >= levels.Count)
         {
-            Debug.Log("No more levels.");
             gameUIController.ShowAllLevelsComplete();
             return;
         }
@@ -239,8 +232,6 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("Cannot restart: no current level loaded.");
             return;
         }
-
-        Debug.Log("Restart level.");
 
         LoadLevel(currentLevel);
     }

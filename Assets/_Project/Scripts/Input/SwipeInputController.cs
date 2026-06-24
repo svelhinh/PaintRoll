@@ -32,8 +32,6 @@ public class SwipeInputController : MonoBehaviour
         {
             swipeStartPosition = touchscreen.primaryTouch.position.ReadValue();
             isTrackingSwipe = true;
-
-            Debug.Log($"Swipe start: {swipeStartPosition}");
         }
     }
 
@@ -55,13 +53,11 @@ public class SwipeInputController : MonoBehaviour
 
             if (swipeDelta.magnitude < minimumSwipeDistance)
             {
-                Debug.Log("Swipe ignored: too short.");
                 return;
             }
 
             if (!TryGetDominantDirection(swipeDelta, out Vector2Int direction))
             {
-                Debug.Log("Swipe ignored: too diagonal.");
                 return;
             }
 

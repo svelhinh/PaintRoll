@@ -106,7 +106,6 @@ public class GameUIController : MonoBehaviour
 
     private void HandlePlayAgainClicked()
     {
-        Debug.Log("Play again button clicked in UI.");
         PlayAgainClicked?.Invoke();
     }
 
