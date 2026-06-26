@@ -1,0 +1,140 @@
+---
+description: Unity runtime architecture rules for Paint Roll scripts.
+globs:
+  - "Assets/_Project/Scripts/**/*.cs"
+alwaysApply: false
+---
+
+# Unity Runtime Architecture Rules
+
+Follow these rules when editing runtime C# scripts in `Assets/_Project/Scripts/`.
+
+## General Unity Rules
+
+- Use Unity 2D conventions.
+- Use `[SerializeField] private` for Inspector-assigned references.
+- Use read-only public properties when another class needs to inspect state.
+- Avoid singletons.
+- Avoid hidden dependencies.
+- Avoid scene-wide object searches except safe initialization fallbacks.
+- Keep `Awake`, `Start`, `OnEnable`, and `OnDisable` responsibilities clear.
+- Subscribe and unsubscribe events symmetrically.
+- Do not add runtime `OnGUI`.
+
+## Class Responsibilities
+
+### GameManager
+
+`GameManager` is an orchestrator only.
+
+It may:
+- Load levels.
+- Initialize grid, camera, roller, painting, progress, and UI.
+- Receive direction events.
+- Start movement animation.
+- Block input while moving.
+- Handle restart, next level, and play again.
+- Trigger victory.
+
+It must not:
+- Calculate movement details.
+- Own grid generation rules.
+- Own cell paint rules.
+- Own swipe detection.
+- Own camera framing math.
+- Own UI Toolkit implementation details.
+
+### LevelCameraController
+
+Owns level camera framing.
+
+Important:
+- The grid is already centered by `GridManager`.
+- Keep camera centered at `(0, 0)` plus offset.
+- Do not use `(width - 1) / 2` for camera center unless grid centering changes.
+- Use a minimum orthographic size so small levels do not appear huge.
+
+### GridManager
+
+Owns:
+- Grid generation.
+- Cell storage.
+- Grid position to world position conversion.
+- Walkability.
+- Cell painting delegation.
+
+`GridManager` must implement `IGridWalkability`.
+
+### GridCell
+
+Owns:
+- Cell state.
+- Obstacle state.
+- Painted state.
+- Cell visual update.
+- Paint feedback.
+
+`GridCell.Paint(bool playFeedback = true)` returns true only when the cell becomes newly painted.
+
+### PaintingController
+
+Owns:
+- Calls to paint cells through `GridManager`.
+- Centralized painting requests.
+
+Do not move movement logic into `PaintingController`.
+
+### LevelProgressController
+
+Owns:
+- Paintable cell count.
+- Painted cell count.
+- Level completion state.
+
+Victory remains:
+`PaintedCellsCount >= PaintableCellsCount`.
+
+### MovementCalculator
+
+Must remain pure/simple.
+
+- No `MonoBehaviour`.
+- No scene dependencies.
+- Depends on `IGridWalkability`.
+- Returns `MovementResult`.
+
+### RollerController
+
+Owns:
+- Roller grid position.
+- Roller world position.
+- Step-by-step movement animation.
+- Invalid movement feedback.
+
+It must not paint cells directly.
+
+### RollerMovementController
+
+Owns:
+- Bridge between roller, grid, and movement calculation.
+
+It must not teleport the roller for animated gameplay.
+
+### Input Controllers
+
+Input scripts only convert user input to direction events.
+
+They must not:
+- Move the roller.
+- Paint cells.
+- Check victory.
+- Access level progression.
+
+### GameUIController
+
+Owns:
+- UI Toolkit elements.
+- Progress label.
+- Victory panel.
+- Restart / Next / Play Again button events.
+- Victory panel feedback.

@@ -1,0 +1,41 @@
+---
+description: Core project rules for Paint Roll. Apply these rules to all AI coding tasks in this repository.
+alwaysApply: true
+---
+
+# Paint Roll Core Rules
+
+Paint Roll is a Unity 2D Android portrait puzzle game.
+
+The player controls a paint roller on a grid. A swipe or keyboard direction moves the roller in a straight line until the edge of the grid or the cell before an obstacle. The roller paints cells as it moves. The level is complete when every paintable cell is painted.
+
+## Non-Negotiable Rules
+
+- Do not change gameplay behavior unless explicitly asked.
+- Do not change the 10 existing handcrafted levels unless explicitly asked.
+- Do not replace simple code with unnecessary abstractions.
+- Do not use `OnGUI` for runtime UI.
+- Do not use old `UnityEngine.Input`; use the new Input System.
+- Do not introduce external dependencies.
+- Do not add audio, menus, save systems, stars, scoring, monetization, or polish features during cleanup tasks.
+- Keep the project compilable after each coherent edit.
+- Run EditMode tests after gameplay logic changes.
+- When a game change introduces behavior, architecture, workflow, or conventions not covered by the current rules, update `AGENTS.md` and the relevant `.cursor/rules/*.mdc` files in the same change.
+
+## Current V1 Scope
+
+Prototype V1 includes:
+- 10 levels.
+- Swipe controls.
+- Keyboard debug controls.
+- Animated roller movement.
+- Progressive painting.
+- Paint feedback.
+- Invalid move feedback.
+- Victory feedback.
+- Restart.
+- Next level.
+- Play Again.
+- EditMode tests.
+
+Treat this as a playable prototype, not a throwaway experiment.

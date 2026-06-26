@@ -1,0 +1,73 @@
+---
+description: Safe refactor workflow for Paint Roll. Use this when cleaning code, reorganizing classes, or improving architecture.
+alwaysApply: false
+---
+
+# Paint Roll Safe Refactor Workflow
+
+Use this rule when asked to clean, refactor, reorganize, or simplify the codebase.
+
+## Before Editing
+
+First inspect the relevant files.
+
+Then provide a short plan with:
+- Problem.
+- Proposed change.
+- Files affected.
+- Risk.
+- Tests to run.
+
+Do not rewrite large parts of the project without a plan.
+
+## Refactor Constraints
+
+- Do not change gameplay behavior.
+- Do not change the 10 levels.
+- Do not remove tests.
+- Do not break assembly definitions.
+- Do not introduce external dependencies.
+- Do not add unrelated features.
+- Do not move code into generic systems unless there is a clear benefit.
+- Keep the project compilable after each coherent step.
+
+## Preferred Cleanup Types
+
+Good refactors:
+- Remove duplicated logic.
+- Rename confusing methods or variables.
+- Move camera logic out of `GameManager`.
+- Move pure logic out of MonoBehaviours.
+- Clarify class responsibilities.
+- Remove temporary debug logs.
+- Improve null checks where useful.
+- Split overly large methods carefully.
+- Improve testability without over-abstracting.
+
+Avoid:
+- Large architectural rewrites.
+- New frameworks.
+- Service locators.
+- Event buses.
+- Global singletons.
+- Complex state machines.
+- Premature save systems.
+- Premature level editors.
+- Premature audio managers.
+
+## After Editing
+
+After each coherent edit:
+- Confirm the project should compile.
+- List files changed.
+- List gameplay behavior that should remain unchanged.
+- Update `AGENTS.md` and relevant `.cursor/rules/*.mdc` files if the change adds or changes game behavior, architecture, workflow, or conventions not already captured.
+- Say which EditMode tests to run.
+- If relevant, recommend a conventional commit message.
+
+Preferred commit message style:
+- `refactor(core): simplify game manager flow`
+- `refactor(grid): clarify cell painting logic`
+- `refactor(input): clean swipe direction detection`
+- `test(gameplay): add core rules edit mode tests`
+- `fix(input): ignore ambiguous diagonal swipes`

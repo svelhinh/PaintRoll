@@ -1,0 +1,92 @@
+---
+description: EditMode testing rules for Paint Roll core gameplay logic.
+globs:
+  - "Assets/_Project/Tests/**/*.cs"
+  - "Assets/_Project/Scripts/Roller/*.cs"
+  - "Assets/_Project/Scripts/Grid/*.cs"
+  - "Assets/_Project/Scripts/Levels/*.cs"
+alwaysApply: false
+---
+
+# Paint Roll Testing Rules
+
+Use Unity Test Runner EditMode tests for core gameplay logic.
+
+## Current Test Location
+
+Tests live in:
+
+```text
+Assets/_Project/Tests/EditMode/
+```
+
+Expected files:
+
+```text
+MovementCalculatorTests.cs
+GridCellTests.cs
+LevelProgressControllerTests.cs
+```
+
+## Assembly Rules
+
+* Runtime assembly: `PaintRoll.Runtime.asmdef`.
+* Test assembly: `PaintRoll.Tests.EditMode.asmdef`.
+* Runtime assembly references `Unity.InputSystem`.
+* Test assembly references `PaintRoll.Runtime`.
+
+## What To Test
+
+Focus on pure or mostly isolated logic:
+
+### MovementCalculator
+
+Test:
+
+* A fake grid walkability implementation works.
+* Movement stops at the grid edge.
+* Movement stops before an obstacle.
+* Movement is impossible when the next cell is blocked.
+* Empty path means `CanMove == false`.
+
+### GridCell
+
+Test:
+
+* A normal cell can be painted once.
+* Painting the same cell twice returns false the second time.
+* An obstacle cannot be painted.
+* An obstacle stays unpainted.
+
+### LevelProgressController
+
+Test:
+
+* Paintable cell count excludes valid obstacles.
+* Level is not complete at initialization.
+* Level becomes complete when all paintable cells are painted.
+* Painted count does not exceed paintable count.
+
+## What Not To Test Yet
+
+Do not test these in EditMode unless explicitly requested:
+
+* Exact sprite colors.
+* Visual animation timing.
+* UI Toolkit display.
+* Swipe Input System behavior.
+* Android build behavior.
+* Prefab visuals.
+* Camera framing visuals.
+
+## Refactor Requirement
+
+After modifying core gameplay logic, run EditMode tests.
+
+Expected command inside Unity:
+
+* Open Unity Test Runner.
+* Select EditMode.
+* Run All.
+
+All tests must pass before considering the change complete.

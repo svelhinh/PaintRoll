@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class LevelProgressController : MonoBehaviour
 {
-    [SerializeField] private bool logProgress = true;
+    [SerializeField] private bool logProgress = false;
 
     public int PaintableCellsCount { get; private set; }
     public int PaintedCellsCount { get; private set; }

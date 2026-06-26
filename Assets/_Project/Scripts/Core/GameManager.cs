@@ -61,6 +61,11 @@ public class GameManager : MonoBehaviour
         {
             gameUIController = GetComponent<GameUIController>();
         }
+
+        if (levelCameraController == null)
+        {
+            levelCameraController = FindFirstObjectByType<LevelCameraController>();
+        }
     }
 
     private void OnEnable()
@@ -121,7 +126,14 @@ public class GameManager : MonoBehaviour
 
         gridManager.GenerateGrid(currentLevel);
 
-        levelCameraController.FrameLevel(levelData);
+        if (levelCameraController != null)
+        {
+            levelCameraController.FrameLevel(levelData);
+        }
+        else
+        {
+            Debug.LogWarning("Cannot frame level: level camera controller is missing.");
+        }
 
         SpawnRoller(currentLevel.StartPosition);
 
@@ -170,28 +182,6 @@ public class GameManager : MonoBehaviour
         }
 
         StartCoroutine(HandleMovementAnimation(movementResult));
-    }
-
-    private int CalculatePaintableCellsCount(LevelData levelData)
-    {
-        int totalCells = levelData.Width * levelData.Height;
-        int validObstacleCount = 0;
-
-        foreach (Vector2Int obstaclePosition in levelData.Obstacles)
-        {
-            bool isInsideGrid =
-                obstaclePosition.x >= 0 &&
-                obstaclePosition.x < levelData.Width &&
-                obstaclePosition.y >= 0 &&
-                obstaclePosition.y < levelData.Height;
-
-            if (isInsideGrid)
-            {
-                validObstacleCount++;
-            }
-        }
-
-        return totalCells - validObstacleCount;
     }
 
     private void CompleteLevel()
