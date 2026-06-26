@@ -1,0 +1,61 @@
+---
+description: Gameplay rules for movement, painting, levels, swipes, and victory in Paint Roll.
+globs:
+  - "Assets/_Project/Scripts/**/*.cs"
+alwaysApply: false
+---
+
+# Paint Roll Gameplay Rules
+
+Never change these gameplay rules unless explicitly instructed.
+
+## Movement
+
+- The roller moves in one of four directions: up, down, left, right.
+- The roller moves in a straight line until blocked.
+- The roller stops at the last valid cell before an obstacle or edge.
+- The roller does not move one cell per input.
+- The path does not include the starting position.
+- A movement with an empty path is impossible.
+- Impossible movement must not change the roller grid position.
+- Inputs are ignored while the roller is moving.
+
+## Obstacles
+
+- Obstacles are not walkable.
+- Obstacles are not paintable.
+- Obstacles are excluded from `PaintableCellsCount`.
+- Obstacles outside the grid should not reduce `PaintableCellsCount`.
+
+## Painting
+
+- The starting cell is painted on level load.
+- The starting cell does not play paint feedback on level load.
+- Cells are painted progressively while the roller moves.
+- A cell returns true from `Paint()` only when it becomes newly painted.
+- Already painted cells can be crossed.
+- Already painted cells must not increase the painted counter again.
+- Obstacles must never become painted.
+
+## Victory
+
+- Victory is true when `PaintedCellsCount >= PaintableCellsCount`.
+- Victory should be checked after movement animation finishes.
+- The victory panel should appear after the final required cell is painted.
+- After the final level, show the final state and allow Play Again.
+
+## Controls
+
+- Keyboard debug controls support arrows, WASD, and ZQSD.
+- Mobile controls use swipe detection.
+- Swipes shorter than the minimum distance are ignored.
+- Swipes too diagonal or ambiguous are ignored.
+- Swipe direction should be determined with an angle threshold, not just X/Y dominance.
+- Recommended `maximumDirectionAngle`: 20 to 25 degrees.
+
+## Level Flow
+
+- Restart reloads the current level.
+- Next loads the next level.
+- Play Again resets to level 1.
+- The game must remain playable from level 1 to level 10.

@@ -172,28 +172,6 @@ public class GameManager : MonoBehaviour
         StartCoroutine(HandleMovementAnimation(movementResult));
     }
 
-    private int CalculatePaintableCellsCount(LevelData levelData)
-    {
-        int totalCells = levelData.Width * levelData.Height;
-        int validObstacleCount = 0;
-
-        foreach (Vector2Int obstaclePosition in levelData.Obstacles)
-        {
-            bool isInsideGrid =
-                obstaclePosition.x >= 0 &&
-                obstaclePosition.x < levelData.Width &&
-                obstaclePosition.y >= 0 &&
-                obstaclePosition.y < levelData.Height;
-
-            if (isInsideGrid)
-            {
-                validObstacleCount++;
-            }
-        }
-
-        return totalCells - validObstacleCount;
-    }
-
     private void CompleteLevel()
     {
         if (isLevelComplete)
