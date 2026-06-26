@@ -140,10 +140,4 @@ public static class LevelLibrary
             )
         };
     }
-
-    // Temporary alias to avoid breaking GameManager if it still calls the old method.
-    public static List<LevelData> GetPrototypeLevels()
-    {
-        return GetGameLevels();
-    }
 }

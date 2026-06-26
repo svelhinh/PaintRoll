@@ -28,27 +28,4 @@ public class PaintingController : MonoBehaviour
 
         return wasPainted;
     }
-
-    public int PaintMovementPath(MovementResult movementResult, bool playFeedback = true)
-    {
-        if (gridManager == null)
-        {
-            Debug.LogWarning("Cannot paint movement path: PaintingController is not initialized.");
-            return 0;
-        }
-
-        if (movementResult == null || !movementResult.CanMove)
-        {
-            return 0;
-        }
-
-        int paintedCellsCount = gridManager.PaintCells(movementResult.Path, playFeedback);
-
-        if (logPainting && paintedCellsCount > 0)
-        {
-            Debug.Log($"Painted {paintedCellsCount} new cell(s).");
-        }
-
-        return paintedCellsCount;
-    }
 }
