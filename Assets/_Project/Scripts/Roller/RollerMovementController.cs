@@ -13,6 +13,12 @@ public class RollerMovementController : MonoBehaviour
 
     public MovementResult CalculateMovement(Vector2Int direction)
     {
+        if (roller == null || gridManager == null)
+        {
+            Debug.LogWarning("Cannot calculate movement: movement controller is not initialized.");
+            return null;
+        }
+
         return MovementCalculator.Calculate(
             roller.CurrentGridPosition,
             direction,

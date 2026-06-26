@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PaintingController : MonoBehaviour
 {
-    [SerializeField] private bool logPainting = true;
+    [SerializeField] private bool logPainting = false;
 
     private GridManager gridManager;
 

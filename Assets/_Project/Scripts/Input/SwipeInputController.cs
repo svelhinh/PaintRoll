@@ -56,7 +56,7 @@ public class SwipeInputController : MonoBehaviour
                 return;
             }
 
-            if (!TryGetDominantDirection(swipeDelta, out Vector2Int direction))
+            if (!TryGetSwipeDirection(swipeDelta, out Vector2Int direction))
             {
                 return;
             }
@@ -65,7 +65,7 @@ public class SwipeInputController : MonoBehaviour
         }
     }
 
-    private bool TryGetDominantDirection(Vector2 swipeDelta, out Vector2Int direction)
+    private bool TryGetSwipeDirection(Vector2 swipeDelta, out Vector2Int direction)
     {
         direction = Vector2Int.zero;
 

@@ -61,6 +61,11 @@ public class GameManager : MonoBehaviour
         {
             gameUIController = GetComponent<GameUIController>();
         }
+
+        if (levelCameraController == null)
+        {
+            levelCameraController = FindFirstObjectByType<LevelCameraController>();
+        }
     }
 
     private void OnEnable()
@@ -121,7 +126,14 @@ public class GameManager : MonoBehaviour
 
         gridManager.GenerateGrid(currentLevel);
 
-        levelCameraController.FrameLevel(levelData);
+        if (levelCameraController != null)
+        {
+            levelCameraController.FrameLevel(levelData);
+        }
+        else
+        {
+            Debug.LogWarning("Cannot frame level: level camera controller is missing.");
+        }
 
         SpawnRoller(currentLevel.StartPosition);
 
