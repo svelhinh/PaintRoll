@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private SwipeInputController swipeInputController;
     [SerializeField] private PaintingController paintingController;
     [SerializeField] private LevelProgressController levelProgressController;
-    [SerializeField] private GameUIController gameUIController;
+    [SerializeField] private UIController uiController;
     [SerializeField] private LevelCameraController levelCameraController;
 
     [Header("Prefabs")]
@@ -57,14 +57,14 @@ public class GameManager : MonoBehaviour
             levelProgressController = GetComponent<LevelProgressController>();
         }
 
-        if (gameUIController == null)
+        if (uiController == null)
         {
-            gameUIController = GetComponent<GameUIController>();
+            uiController = GetComponent<UIController>();
         }
 
         if (levelCameraController == null)
         {
-            levelCameraController = FindFirstObjectByType<LevelCameraController>();
+            levelCameraController = FindAnyObjectByType<LevelCameraController>();
         }
     }
 
@@ -80,11 +80,11 @@ public class GameManager : MonoBehaviour
             swipeInputController.DirectionPressed += HandleDirectionPressed;
         }
 
-        if (gameUIController != null)
+        if (uiController != null)
         {
-            gameUIController.NextLevelClicked += HandleNextLevelClicked;
-            gameUIController.RestartClicked += HandleRestartClicked;
-            gameUIController.PlayAgainClicked += HandlePlayAgainClicked;
+            uiController.NextLevelClicked += HandleNextLevelClicked;
+            uiController.RestartClicked += HandleRestartClicked;
+            uiController.PlayAgainClicked += HandlePlayAgainClicked;
         }
     }
 
@@ -100,11 +100,11 @@ public class GameManager : MonoBehaviour
             swipeInputController.DirectionPressed -= HandleDirectionPressed;
         }
 
-        if (gameUIController != null)
+        if (uiController != null)
         {
-            gameUIController.NextLevelClicked -= HandleNextLevelClicked;
-            gameUIController.RestartClicked -= HandleRestartClicked;
-            gameUIController.PlayAgainClicked -= HandlePlayAgainClicked;
+            uiController.NextLevelClicked -= HandleNextLevelClicked;
+            uiController.RestartClicked -= HandleRestartClicked;
+            uiController.PlayAgainClicked -= HandlePlayAgainClicked;
         }
     }
 
@@ -112,7 +112,22 @@ public class GameManager : MonoBehaviour
     {
         levels = LevelLibrary.GetGameLevels();
         currentLevelIndex = 0;
+    }
 
+    public void LoadLevel(int levelIndex)
+    {
+        if (levels == null)
+        {
+            levels = LevelLibrary.GetGameLevels();
+        }
+
+        if (levelIndex < 0 || levelIndex >= levels.Count)
+        {
+            Debug.LogWarning($"Cannot load level: index {levelIndex} is out of range.");
+            return;
+        }
+
+        currentLevelIndex = levelIndex;
         LoadLevel(levels[currentLevelIndex]);
     }
 
@@ -122,7 +137,7 @@ public class GameManager : MonoBehaviour
         isLevelComplete = false;
 
         levelProgressController.Initialize(currentLevel);
-        gameUIController.Initialize(levelProgressController);
+        uiController.Initialize(levelProgressController);
 
         gridManager.GenerateGrid(currentLevel);
 
@@ -143,7 +158,7 @@ public class GameManager : MonoBehaviour
         bool startCellWasPainted = paintingController.PaintCell(currentLevel.StartPosition, false);
         levelProgressController.AddPaintedCells(startCellWasPainted ? 1 : 0);
 
-        gameUIController.UpdateProgress();
+        uiController.UpdateProgress();
     }
 
     private void SpawnRoller(Vector2Int startPosition)
@@ -193,7 +208,7 @@ public class GameManager : MonoBehaviour
 
         isLevelComplete = true;
 
-        gameUIController.ShowLevelComplete();
+        uiController.ShowLevelComplete();
     }
 
     private void HandleNextLevelClicked()
@@ -202,12 +217,13 @@ public class GameManager : MonoBehaviour
 
         if (nextLevelIndex >= levels.Count)
         {
-            gameUIController.ShowAllLevelsComplete();
+            uiController.ShowAllLevelsComplete();
             return;
         }
 
         currentLevelIndex = nextLevelIndex;
         LoadLevel(levels[currentLevelIndex]);
+        uiController.ShowScreen(UIScreen.Gameplay);
     }
 
     private void HandleRestartClicked()
@@ -224,12 +240,14 @@ public class GameManager : MonoBehaviour
         }
 
         LoadLevel(currentLevel);
+        uiController.ShowScreen(UIScreen.Gameplay);
     }
 
     private void HandlePlayAgainClicked()
     {
         currentLevelIndex = 0;
         LoadLevel(levels[currentLevelIndex]);
+        uiController.ShowScreen(UIScreen.Gameplay);
     }
 
     private IEnumerator HandleMovementAnimation(MovementResult movementResult)
@@ -256,6 +274,6 @@ public class GameManager : MonoBehaviour
         }
 
         levelProgressController.AddPaintedCells(1);
-        gameUIController.UpdateProgress();
+        uiController.UpdateProgress();
     }
 }

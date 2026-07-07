@@ -3,7 +3,15 @@ using System;
 using System.Collections;
 using UnityEngine.UIElements;
 
-public class GameUIController : MonoBehaviour
+public enum UIScreen
+{
+    MainMenu,
+    LevelSelect,
+    Gameplay,
+    LevelComplete
+}
+
+public class UIController : MonoBehaviour
 {
     [SerializeField] private UIDocument uiDocument;
 
@@ -13,17 +21,27 @@ public class GameUIController : MonoBehaviour
 
     private Coroutine victoryFeedbackCoroutine;
 
+    public event Action PlayClicked;
+    public event Action LevelsClicked;
     public event Action NextLevelClicked;
     public event Action RestartClicked;
     public event Action PlayAgainClicked;
+    public event Action BackToMenuClicked;
 
+    private Button playButton;
+    private Button levelsButton;
     private Label progressLabel;
-    private VisualElement victoryPanel;
     private Button restartButton;
     private Button nextLevelButton;
     private Button playAgainButton;
+    private Button backToMenuButton;
 
     private LevelProgressController levelProgressController;
+
+    private VisualElement mainMenuScreen;
+    private VisualElement levelSelectScreen;
+    private VisualElement gameplayHUD;
+    private VisualElement levelCompleteScreen;
 
     private void Awake()
     {
@@ -45,36 +63,66 @@ public class GameUIController : MonoBehaviour
 
         VisualElement root = uiDocument.rootVisualElement;
 
-        progressLabel = root.Q<Label>("ProgressLabel");
-        victoryPanel = root.Q<VisualElement>("VictoryPanel");
-        restartButton = root.Q<Button>("RestartButton");
-        nextLevelButton = root.Q<Button>("NextLevelButton");
-        playAgainButton = root.Q<Button>("PlayAgainButton");
+        BindScreens(root);
+        BindMainMenu();
+        BindLevelSelect();
+        BindGameplayHUD();
+        BindLevelComplete();
 
-        if (restartButton != null)
+        ShowScreen(UIScreen.MainMenu);
+    }
+
+    private void BindScreens(VisualElement root)
+    {
+        mainMenuScreen = root.Q<VisualElement>("MainMenuScreen");
+        levelSelectScreen = root.Q<VisualElement>("LevelSelectScreen");
+        gameplayHUD = root.Q<VisualElement>("GameplayHUD");
+        levelCompleteScreen = root.Q<VisualElement>("LevelCompleteScreen");
+    }
+
+    private void BindMainMenu()
+    {
+        playButton = mainMenuScreen.Q<Button>("PlayButton");
+        levelsButton = mainMenuScreen.Q<Button>("LevelsButton");
+
+        if (playButton != null)
         {
-            restartButton.clicked += HandleRestartClicked;
+            playButton.clicked += HandlePlayClicked;
         }
 
-        if (nextLevelButton != null)
+        if (levelsButton != null)
         {
-            nextLevelButton.clicked += HandleNextLevelClicked;
+            levelsButton.clicked += HandleLevelsClicked;
         }
+    }
 
-        if (playAgainButton != null)
+    private void BindLevelSelect()
+    {
+        backToMenuButton = levelSelectScreen.Q<Button>("BackToMenuButton");
+
+        if (backToMenuButton != null)
         {
-            playAgainButton.clicked += HandlePlayAgainClicked;
+            backToMenuButton.clicked += HandleBackToMenuClicked;
         }
+    }
 
-        HideLevelComplete();
+    private void BindGameplayHUD()
+    {
+        restartButton = gameplayHUD.Q<Button>("RestartButton");
+        nextLevelButton = gameplayHUD.Q<Button>("NextLevelButton");
+        playAgainButton = gameplayHUD.Q<Button>("PlayAgainButton");
+    }
+
+    private void BindLevelComplete()
+    {
+        levelCompleteLabel = levelCompleteScreen.Q<Label>("LevelCompleteLabel");
     }
 
     public void Initialize(LevelProgressController progressController)
     {
         levelProgressController = progressController;
-        HideLevelComplete();
 
-        Label levelCompleteLabel = victoryPanel?.Q<Label>("LevelCompleteLabel");
+        Label levelCompleteLabel = levelCompleteScreen?.Q<Label>("LevelCompleteLabel");
 
         if (levelCompleteLabel != null)
         {
@@ -94,6 +142,35 @@ public class GameUIController : MonoBehaviour
         UpdateProgress();
     }
 
+    public void ShowScreen(UIScreen screen)
+    {
+        mainMenuScreen.style.display = screen == UIScreen.MainMenu
+            ? DisplayStyle.Flex
+            : DisplayStyle.None;
+
+        levelSelectScreen.style.display = screen == UIScreen.LevelSelect
+            ? DisplayStyle.Flex
+            : DisplayStyle.None;
+
+        gameplayHUD.style.display = screen == UIScreen.Gameplay
+            ? DisplayStyle.Flex
+            : DisplayStyle.None;
+
+        levelCompleteScreen.style.display = screen == UIScreen.LevelComplete
+            ? DisplayStyle.Flex
+            : DisplayStyle.None;
+    }
+
+    private void HandlePlayClicked()
+    {
+        PlayClicked?.Invoke();
+    }
+
+    private void HandleLevelsClicked()
+    {
+        LevelsClicked?.Invoke();
+    }
+
     private void HandleRestartClicked()
     {
         RestartClicked?.Invoke();
@@ -109,6 +186,11 @@ public class GameUIController : MonoBehaviour
         PlayAgainClicked?.Invoke();
     }
 
+    private void HandleBackToMenuClicked()
+    {
+        BackToMenuClicked?.Invoke();
+    }
+
     public void UpdateProgress()
     {
         if (progressLabel == null || levelProgressController == null)
@@ -122,25 +204,23 @@ public class GameUIController : MonoBehaviour
 
     public void ShowLevelComplete()
     {
-        if (victoryPanel != null)
-        {
-            victoryPanel.style.display = DisplayStyle.Flex;
+        ShowScreen(UIScreen.LevelComplete);
 
-            PlayVictoryFeedback();
-        }
-    }
-
-    public void HideLevelComplete()
-    {
-        if (victoryPanel != null)
-        {
-            victoryPanel.style.display = DisplayStyle.None;
-            victoryPanel.transform.scale = Vector3.one;
-        }
+        PlayVictoryFeedback();
     }
 
     private void OnDestroy()
     {
+        if (playButton != null)
+        {
+            playButton.clicked -= HandlePlayClicked;
+        }
+
+        if (levelsButton != null)
+        {
+            levelsButton.clicked -= HandleLevelsClicked;
+        }
+
         if (restartButton != null)
         {
             restartButton.clicked -= HandleRestartClicked;
@@ -155,18 +235,20 @@ public class GameUIController : MonoBehaviour
         {
             playAgainButton.clicked -= HandlePlayAgainClicked;
         }
+
+        if (backToMenuButton != null)
+        {
+            backToMenuButton.clicked -= HandleBackToMenuClicked;
+        }
     }
 
     public void ShowAllLevelsComplete()
     {
-        if (victoryPanel != null)
-        {
-            victoryPanel.style.display = DisplayStyle.Flex;
+        ShowScreen(UIScreen.LevelComplete);
 
-            PlayVictoryFeedback();
-        }
+        PlayVictoryFeedback();
 
-        Label levelCompleteLabel = victoryPanel?.Q<Label>("LevelCompleteLabel");
+        Label levelCompleteLabel = levelCompleteScreen?.Q<Label>("LevelCompleteLabel");
 
         if (levelCompleteLabel != null)
         {
@@ -186,7 +268,7 @@ public class GameUIController : MonoBehaviour
 
     private void PlayVictoryFeedback()
     {
-        if (victoryPanel == null)
+        if (levelCompleteScreen == null)
         {
             return;
         }
@@ -204,7 +286,7 @@ public class GameUIController : MonoBehaviour
         Vector3 startScale = Vector3.one * victoryPopStartScale;
         Vector3 targetScale = Vector3.one;
 
-        victoryPanel.transform.scale = startScale;
+        levelCompleteScreen.style.scale = new Scale(startScale);
 
         float elapsedTime = 0f;
 
@@ -213,12 +295,14 @@ public class GameUIController : MonoBehaviour
             elapsedTime += Time.deltaTime;
 
             float t = Mathf.Clamp01(elapsedTime / victoryPopDuration);
-            victoryPanel.transform.scale = Vector3.Lerp(startScale, targetScale, t);
+            Vector3 currentScale = Vector3.Lerp(startScale, targetScale, t);
+
+            levelCompleteScreen.style.scale = new Scale(currentScale);
 
             yield return null;
         }
 
-        victoryPanel.transform.scale = targetScale;
+        levelCompleteScreen.style.scale = new Scale(targetScale);
         victoryFeedbackCoroutine = null;
     }
 }

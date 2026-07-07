@@ -1,1 +1,39 @@
-VisualElement {}
+.screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.main-menu-screen {
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(244, 240, 232);
+}
+
+.main-title {
+    font-size: 96px;
+    margin-bottom: 96px;
+}
+
+.menu-button {
+    width: 560px;
+    height: 128px;
+    font-size: 52px;
+    margin-top: 28px;
+}
+
+.level-select-screen {
+    background-color: rgb(244, 240, 232);
+    justify-content: center;
+    align-items: center;
+}
+
+.screen-title {
+    font-size: 88px;
+    bottom: 64px;
+}
+
+.placeholder-text {
+    bottom: 64px;
+    font-size: 39px;
+}
