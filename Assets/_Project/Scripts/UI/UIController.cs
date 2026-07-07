@@ -108,14 +108,29 @@ public class UIController : MonoBehaviour
 
     private void BindGameplayHUD()
     {
+        progressLabel = gameplayHUD.Q<Label>("ProgressLabel");
         restartButton = gameplayHUD.Q<Button>("RestartButton");
-        nextLevelButton = gameplayHUD.Q<Button>("NextLevelButton");
-        playAgainButton = gameplayHUD.Q<Button>("PlayAgainButton");
+
+        if (restartButton != null)
+        {
+            restartButton.clicked += HandleRestartClicked;
+        }
     }
 
     private void BindLevelComplete()
     {
-        levelCompleteLabel = levelCompleteScreen.Q<Label>("LevelCompleteLabel");
+        nextLevelButton = levelCompleteScreen.Q<Button>("NextLevelButton");
+        playAgainButton = levelCompleteScreen.Q<Button>("PlayAgainButton");
+
+        if (nextLevelButton != null)
+        {
+            nextLevelButton.clicked += HandleNextLevelClicked;
+        }
+
+        if (playAgainButton != null)
+        {
+            playAgainButton.clicked += HandlePlayAgainClicked;
+        }
     }
 
     public void Initialize(LevelProgressController progressController)
