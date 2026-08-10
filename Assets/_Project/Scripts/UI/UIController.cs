@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 
 public enum UIScreen
@@ -27,6 +28,7 @@ public class UIController : MonoBehaviour
     public event Action RestartClicked;
     public event Action PlayAgainClicked;
     public event Action BackToMenuClicked;
+    public event Action<int> LevelSelected;
 
     private Button playButton;
     private Button levelsButton;
@@ -34,7 +36,8 @@ public class UIController : MonoBehaviour
     private Button restartButton;
     private Button nextLevelButton;
     private Button playAgainButton;
-    private Button backToMenuButton;
+    private Button levelSelectBackButton;
+    private Button gameplayBackButton;
 
     private LevelProgressController levelProgressController;
 
@@ -42,6 +45,7 @@ public class UIController : MonoBehaviour
     private VisualElement levelSelectScreen;
     private VisualElement gameplayHUD;
     private VisualElement levelCompleteScreen;
+    private VisualElement levelChaptersContainer;
 
     private void Awake()
     {
@@ -98,11 +102,17 @@ public class UIController : MonoBehaviour
 
     private void BindLevelSelect()
     {
-        backToMenuButton = levelSelectScreen.Q<Button>("BackToMenuButton");
+        levelChaptersContainer = levelSelectScreen.Q<VisualElement>("LevelChaptersContainer");
+        levelSelectBackButton = levelSelectScreen.Q<Button>("BackToMenuButton");
 
-        if (backToMenuButton != null)
+        if (levelChaptersContainer == null)
         {
-            backToMenuButton.clicked += HandleBackToMenuClicked;
+            Debug.LogWarning("Cannot bind level select: LevelChaptersContainer is missing.");
+        }
+
+        if (levelSelectBackButton != null)
+        {
+            levelSelectBackButton.clicked += HandleBackToMenuClicked;
         }
     }
 
@@ -110,10 +120,16 @@ public class UIController : MonoBehaviour
     {
         progressLabel = gameplayHUD.Q<Label>("ProgressLabel");
         restartButton = gameplayHUD.Q<Button>("RestartButton");
+        gameplayBackButton = gameplayHUD.Q<Button>("BackToMenuButton");
 
         if (restartButton != null)
         {
             restartButton.clicked += HandleRestartClicked;
+        }
+
+        if (gameplayBackButton != null)
+        {
+            gameplayBackButton.clicked += HandleBackToMenuClicked;
         }
     }
 
@@ -206,6 +222,11 @@ public class UIController : MonoBehaviour
         BackToMenuClicked?.Invoke();
     }
 
+    private void HandleLevelSelected(int levelIndex)
+    {
+        LevelSelected?.Invoke(levelIndex);
+    }
+
     public void UpdateProgress()
     {
         if (progressLabel == null || levelProgressController == null)
@@ -251,9 +272,14 @@ public class UIController : MonoBehaviour
             playAgainButton.clicked -= HandlePlayAgainClicked;
         }
 
-        if (backToMenuButton != null)
+        if (levelSelectBackButton != null)
         {
-            backToMenuButton.clicked -= HandleBackToMenuClicked;
+            levelSelectBackButton.clicked -= HandleBackToMenuClicked;
+        }
+
+        if (gameplayBackButton != null)
+        {
+            gameplayBackButton.clicked -= HandleBackToMenuClicked;
         }
     }
 
@@ -319,5 +345,82 @@ public class UIController : MonoBehaviour
 
         levelCompleteScreen.style.scale = new Scale(targetScale);
         victoryFeedbackCoroutine = null;
+    }
+
+    public void DisplayLevelChapters(List<LevelChapterData> chapters)
+    {
+        if (levelChaptersContainer == null)
+        {
+            Debug.LogWarning("Cannot display level chapters: LevelChaptersContainer is missing.");
+            return;
+        }
+
+        levelChaptersContainer.Clear();
+
+        foreach (LevelChapterData chapter in chapters)
+        {
+            VisualElement chapterSection = new VisualElement();
+            chapterSection.AddToClassList("chapter-section");
+
+            Label chapterTitle = new Label(chapter.Title);
+            chapterTitle.AddToClassList("chapter-title");
+            chapterSection.Add(chapterTitle);
+
+            VisualElement levelGrid = new VisualElement();
+            levelGrid.AddToClassList("level-grid");
+
+            foreach (int levelIndex in chapter.LevelIndices)
+            {
+                Button levelButton = new Button();
+                levelButton.text = (levelIndex + 1).ToString();
+                levelButton.AddToClassList("level-button");
+
+                LevelState state = GetTemporaryLevelState(levelIndex);
+                levelButton.AddToClassList(GetLevelStateClass(state));
+
+                levelGrid.Add(levelButton);
+
+                if (state != LevelState.Locked)
+                {
+                    levelButton.clicked += () => HandleLevelSelected(levelIndex);
+                }
+            }
+
+            chapterSection.Add(levelGrid);
+            levelChaptersContainer.Add(chapterSection);
+        }
+    }
+
+    private string GetLevelStateClass(LevelState state)
+    {
+        switch (state)
+        {
+            case LevelState.Locked:
+                return "level-button-locked";
+
+            case LevelState.Available:
+                return "level-button-available";
+
+            case LevelState.Completed:
+                return "level-button-completed";
+
+            default:
+                return "level-button-locked";
+        }
+    }
+
+    private LevelState GetTemporaryLevelState(int levelIndex)
+    {
+        if (levelIndex == 0)
+        {
+            return LevelState.Completed;
+        }
+
+        if (levelIndex == 1)
+        {
+            return LevelState.Available;
+        }
+
+        return LevelState.Locked;
     }
 }

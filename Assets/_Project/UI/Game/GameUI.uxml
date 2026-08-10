@@ -1,13 +1,16 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/_Project/UI/Game/GameUI.uss?fileID=7433441132597879392&amp;guid=53c656bd37a7a4c4bbefb5c23f5f16c4&amp;type=3#GameUI"/>
-    <ui:VisualElement name="MainMenuScreen" class="main-menu-screen screen" style="display: flex;">
+    <ui:VisualElement name="MainMenuScreen" class="main-menu-screen screen" style="display: none;">
         <ui:Label text="PAINT ROLL" name="MainTitle" class="main-title"/>
         <ui:Button text="Play" name="PlayButton" class="menu-button"/>
         <ui:Button text="Levels" name="LevelsButton" class="menu-button"/>
     </ui:VisualElement>
-    <ui:VisualElement name="GameplayHUD" class="game-ui-root" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none;">
-        <ui:Label text="Painted: 0 / 0" name="ProgressLabel" class="progress-label" style="position: absolute; left: 40px; top: 40px; width: 600px; height: 100px; font-size: 48px; color: rgb(255, 255, 255);"/>
-        <ui:Button text="Restart" name="RestartButton" class="restart-button" style="position: absolute; top: 40px; right: 40px; width: 300px; height: 100px; font-size: 42px;"/>
+    <ui:VisualElement name="GameplayHUD" class="game-ui-root" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex;">
+        <ui:Label text="Painted: 0 / 0" name="ProgressLabel" class="progress-label" style="position: absolute; left: 40px; top: 40px; width: 600px; height: 100px; font-size: 48px; color: rgb(7, 7, 7);"/>
+        <ui:VisualElement name="Buttons" style="top: 40px; right: 40px; position: absolute; flex-direction: row;">
+            <ui:Button text="Restart" name="RestartButton" style="width: 300px; height: 100px; font-size: 42px;"/>
+            <ui:Button text="Main Menu" name="BackToMenuButton" style="width: 300px; height: 100px; font-size: 42px;"/>
+        </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="LevelCompleteScreen" class="victory-panel" style="flex-grow: 1; display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.314);">
         <ui:Label text="Level Complete" name="LevelCompleteLabel" class="level-complete-label" style="font-size: 72px; -unity-text-outline-color: rgb(255, 255, 255); color: rgb(255, 255, 255); -unity-text-align: middle-center; width: 900px; height: 140px;"/>
@@ -16,7 +19,9 @@
     </ui:VisualElement>
     <ui:VisualElement name="LevelSelectScreen" class="screen level-select-screen" style="flex-grow: 1; display: none;">
         <ui:Label text="LEVELS" name="Label" class="screen-title"/>
-        <ui:Label text="Level select will be added here" name="Label" class="placeholder-text"/>
+        <ui:ScrollView name="LevelSelectScrollView" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="level-select-scroll">
+            <ui:VisualElement name="LevelChaptersContainer" class="level-chapters-container" style="flex-grow: 1;"/>
+        </ui:ScrollView>
         <ui:Button text="Back" name="BackToMenuButton" class="menu-button"/>
     </ui:VisualElement>
 </ui:UXML>

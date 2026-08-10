@@ -140,4 +140,13 @@ public static class LevelLibrary
             )
         };
     }
+
+    public static List<LevelChapterData> GetLevelChapters()
+    {
+        return new List<LevelChapterData>
+    {
+        new LevelChapterData("Chapter 1", new List<int> { 0, 1, 2, 3, 4 }),
+        new LevelChapterData("Chapter 2", new List<int> { 5, 6, 7, 8, 9 }),
+    };
+    }
 }

@@ -30,10 +30,65 @@
 
 .screen-title {
     font-size: 88px;
-    bottom: 64px;
+    margin-bottom: 64px;
 }
 
-.placeholder-text {
-    bottom: 64px;
-    font-size: 39px;
+.level-select-scroll {
+    width: 88%;
+    height: 1050px;
+    margin-bottom: 48px;
+}
+
+.level-chapters-container {
+    width: 100%;
+    padding-top: 24px;
+}
+
+.chapter-section {
+    width: 100%;
+    margin-bottom: 48px;
+}
+
+.chapter-title {
+    font-size: 42px;
+    margin-bottom: 24px;
+}
+
+.level-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.level-button {
+    width: 140px;
+    height: 120px;
+    margin-right: 18px;
+    margin-bottom: 18px;
+    font-size: 42px;
+}
+
+/* Niveau disponible */
+.level-button-available {
+    background-color: rgb(255, 255, 255);
+    color: rgb(32, 32, 32);
+    border-color: rgb(32, 32, 32);
+}
+
+/* Niveau terminé */
+.level-button-completed {
+    background-color: rgb(210, 245, 220);
+    color: rgb(20, 90, 45);
+    border-color: rgb(20, 150, 75);
+}
+
+/* Niveau verrouillé */
+.level-button-locked {
+    background-color: rgb(205, 205, 205);
+    color: rgb(120, 120, 120);
+    border-color: rgb(170, 170, 170);
+    opacity: 0.65;
+}
+
+.level-button:hover {
+    scale: 1.04;
 }

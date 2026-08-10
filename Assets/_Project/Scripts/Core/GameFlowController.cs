@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class GameFlowController : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class GameFlowController : MonoBehaviour
         uiController.PlayClicked += HandlePlayClicked;
         uiController.LevelsClicked += HandleLevelsClicked;
         uiController.BackToMenuClicked += HandleBackToMenuClicked;
+        uiController.LevelSelected += HandleLevelSelected;
     }
 
     private void OnDisable()
@@ -17,6 +19,7 @@ public class GameFlowController : MonoBehaviour
         uiController.PlayClicked -= HandlePlayClicked;
         uiController.LevelsClicked -= HandleLevelsClicked;
         uiController.BackToMenuClicked -= HandleBackToMenuClicked;
+        uiController.LevelSelected -= HandleLevelSelected;
     }
 
     private void HandlePlayClicked()
@@ -31,12 +34,20 @@ public class GameFlowController : MonoBehaviour
 
     private void HandleLevelsClicked()
     {
+        List<LevelChapterData> chapters = LevelLibrary.GetLevelChapters();
+        uiController.DisplayLevelChapters(chapters);
         uiController.ShowScreen(UIScreen.LevelSelect);
     }
 
     private void HandleBackToMenuClicked()
     {
         uiController.ShowScreen(UIScreen.MainMenu);
+    }
+
+    private void HandleLevelSelected(int levelIndex)
+    {
+        gameManager.LoadLevel(levelIndex);
+        uiController.ShowScreen(UIScreen.Gameplay);
     }
 
     private int GetLevelToPlay()
