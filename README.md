@@ -1,5 +1,7 @@
 # Paint Roll
 
+![Gameplay demo](docs/media/gameplay.gif)
+
 A **Unity mobile puzzle game prototype** built to revisit modern Unity development practices through a small, focused gameplay loop.
 
 > **Status:** Prototype V1 / work in progress. Paint Roll is not a finished or released game.
@@ -25,12 +27,14 @@ Prototype V1 currently includes:
 
 The project is intentionally small, but its code is structured to keep gameplay rules testable and responsibilities separated.
 
-- **Unity 6** (`6000.4.11f1`)
+- **Unity 6** (`6000.6.5f1`)
 - **C#** gameplay code
 - New **Unity Input System**
 - **UI Toolkit** for runtime UI
 - Separate systems for grid, movement, painting, input, level progression and camera framing
-- Assembly definitions separating runtime and test code
+- `MovementCalculator`: a static, scene-independent class that computes a slide path from a start cell, a direction and an `IGridWalkability`
+- `IGridWalkability`: a small interface implemented by `GridManager`, so movement rules can be tested with a fake grid
+- Assembly definitions: `PaintRoll.Runtime` (references `Unity.InputSystem`) and `PaintRoll.Tests.EditMode` (Editor only, references the runtime assembly)
 - **NUnit / Unity Test Framework** EditMode tests
 - Android portrait build configuration
 
@@ -75,6 +79,24 @@ Assets/_Project/Tests/EditMode/
 
 They can be run with the **Unity Test Runner** in EditMode.
 
+**Latest result (Unity 6000.6.5f1): 9 / 9 passed, 0 failed, 0 skipped.**
+
+| Fixture | Tests |
+|---|---|
+| `MovementCalculatorTests` | 4 (grid edge, obstacle, blocked move, test fake sanity check) |
+| `GridCellTests` | 2 (already painted, obstacle) |
+| `LevelProgressControllerTests` | 3 (completion, obstacle outside grid, count clamping) |
+
+## Screenshots
+
+Prototype V1 runs in Android portrait; captures below use a narrow width so the vertical layout reads clearly on the repository page.
+
+<p align="center">
+  <img src="docs/media/early-level.webp" width="240" alt="Early handcrafted level" />
+  <img src="docs/media/advanced-level.webp" width="240" alt="Later level with obstacles" />
+  <img src="docs/media/all-levels-complete.webp" width="240" alt="All ten levels completed" />
+</p>
+
 ## Development approach
 
 Paint Roll was developed iteratively through small milestones and refactors. The repository history includes focused gameplay additions, Android build configuration, test coverage and cleanup passes rather than one large prototype commit.
@@ -85,10 +107,16 @@ The project deliberately avoids unnecessary systems while the core gameplay is b
 
 ### Requirements
 
-- Unity `6000.4.11f1`
-- Android Build Support if building for Android
+- Unity `6000.6.5f1`
+- Android Build Support (with the OpenJDK, Android SDK and NDK modules) if building for Android
 
 Clone the repository and open the project directory from Unity Hub.
+
+### Building an Android APK
+
+1. Install the Android Build Support modules for the Unity version above.
+2. Open `File > Build Profiles`, select Android and make sure `GameScene` is in the scene list.
+3. Build. With no custom keystore configured, Unity signs the APK with its debug key, which is enough for testing and demos. Do not commit keystores or builds (`Builds/` is git-ignored).
 
 The main prototype is designed for portrait mobile play, with keyboard input available for editor testing.
 
