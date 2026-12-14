@@ -2,6 +2,10 @@
 
 ![Gameplay demo](docs/media/gameplay.gif)
 
+**[Download the Android prototype](https://github.com/svelhinh/PaintRoll/releases/tag/v1.0.0-prototype)**
+
+**[Watch the gameplay video](https://github.com/svelhinh/PaintRoll/releases/download/v1.0.0-prototype/paintroll-gameplay.mp4)**
+
 A **Unity mobile puzzle game prototype** built to revisit modern Unity development practices through a small, focused gameplay loop.
 
 > **Status:** Prototype V1 / work in progress. Paint Roll is not a finished or released game.
